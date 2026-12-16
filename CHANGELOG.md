@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The optional probe engine moves from `@deckflow/deckprobe@2.7.0` to `deckprobe@2.8.0`, its new
+  npm name; it stays an optional dependency of both packages. 2.8.0 no longer counts the slide
+  references in PowerPoint section lists, which doubled `slide_count` for sectioned decks.
+  `deckops` 5.0.0 and `@deckops/sdk` 5.0.0 on npm still use `@deckflow/deckprobe@2.7.0`.
+
 ## 5.0.0 — 2026-12-16 — Two packages: `deckops` and `@deckops/sdk`
 
 Breaking, in packaging only. `@deckflow/deckops`, which carried both the command line and the
@@ -26,9 +33,7 @@ Moving from `@deckflow/deckops`:
 - `deckops` is a command only. It has no `main`, `types` or `exports`, and `import 'deckops'` fails
   with `ERR_MODULE_NOT_FOUND`; it does not depend on `@deckops/sdk` either. `@deckops/sdk` installs
   no command and none of the CLI's dependencies (`commander`, `chalk`, `open`).
-- The optional probe engine moves from `@deckflow/deckprobe@2.7.0` to `deckprobe@2.8.0`, its new
-  npm name; it stays an optional dependency of both packages. 2.8.0 no longer counts the slide
-  references in PowerPoint section lists, which doubled `slide_count` for sectioned decks.
+- `@deckflow/deckprobe` stays an optional dependency of both packages.
 - The Agent Skill runs `npx -y deckops@5.0.0` and also installs from the repository with
   `npx skills add deckflow/deckops`; `deckops install --skills` is unchanged.
 
