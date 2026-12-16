@@ -5,7 +5,8 @@ LICENSE. That license does not relicense the third-party components below.
 Their original licenses, copyright statements and attribution notices must be
 retained when redistributing them.
 
-The browser build (dist/browser/index.js) bundles these MIT-licensed packages:
+The browser build of @deckops/sdk (dist/browser/index.js) bundles these
+MIT-licensed packages:
 
 axios
 Copyright (c) 2014-present Matt Zabriskie & Collaborators
@@ -43,6 +44,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The Node entry and CLI load their runtime dependencies (axios, chalk, commander,
-eventsource-parser, open, p-limit) from node_modules; see each installed package
-for its complete license text and notices.
+The deckops CLI and the Node entry of @deckops/sdk load their runtime
+dependencies (axios, eventsource-parser and p-limit; for the CLI also chalk,
+commander and open) from node_modules; see each installed package for its
+complete license text and notices.

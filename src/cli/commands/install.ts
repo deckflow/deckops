@@ -214,8 +214,9 @@ async function resolveTargets(request: SkillInstallRequest): Promise<ResolvedTar
 }
 
 async function resolveSkillSource(): Promise<string> {
-  // tsup flattens the CLI into dist/cli.js, while tests import this source
-  // module directly. Both locations resolve to the same package/repository tree.
+  // The published `deckops` package carries the skill beside dist/ (staged at pack time). In the
+  // repository both the built CLI (packages/cli/dist/) and this source module (which tests import
+  // directly) sit three levels below the root skills/ tree.
   const candidates = [
     fileURLToPath(new URL('../skills/deckops/', import.meta.url)),
     fileURLToPath(new URL('../../../skills/deckops/', import.meta.url)),
@@ -224,7 +225,7 @@ async function resolveSkillSource(): Promise<string> {
     if (await isFile(path.join(candidate, 'SKILL.md'))) return candidate;
   }
   throw DeckOpsError.input('The packaged DeckOps skill resources are missing.', {
-    hint: 'Reinstall @deckflow/deckops from a complete package.',
+    hint: 'Reinstall deckops from a complete package.',
   });
 }
 

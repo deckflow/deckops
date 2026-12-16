@@ -17,7 +17,7 @@ for (const name of ['DECKOPS_API_KEY', 'DECKFLOW_API_KEY', 'DECKOPS_TOKEN', 'DEC
 const cloudEnv = (name) => ({ ...baseEnv, DECKOPS_API_BASE: cloud.apiBase(name), DECKOPS_TOKEN: 'test-token' });
 // Async: the fixture answers from this process, so a synchronous spawn would deadlock.
 const run = (args, { env = cloudEnv('cli'), success = true } = {}) => new Promise((resolve) => {
-  execFile(process.execPath, [path.join(root, 'dist/cli.js'), ...args], { cwd: temp, env, encoding: 'utf8', timeout: 15000 }, (error, stdout, stderr) => {
+  execFile(process.execPath, [path.join(root, 'packages/cli/dist/cli.js'), ...args], { cwd: temp, env, encoding: 'utf8', timeout: 15000 }, (error, stdout, stderr) => {
     const status = error ? error.code : 0;
     if (success) assert.equal(status, 0, stderr || stdout); else assert.notEqual(status, 0, stdout);
     resolve({ status, stdout, stderr });
@@ -26,7 +26,7 @@ const run = (args, { env = cloudEnv('cli'), success = true } = {}) => new Promis
 const json = async (args, options) => JSON.parse((await run(args, options)).stdout);
 /** A reader that stops early (`deckops doc.pdf | head -c 10`): the pipe is closed before DeckOps writes. */
 const closed = (stream, args, env = cloudEnv('cli')) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [path.join(root, 'dist/cli.js'), ...args], { cwd: temp, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: 15000 });
+  const child = spawn(process.execPath, [path.join(root, 'packages/cli/dist/cli.js'), ...args], { cwd: temp, env, stdio: ['ignore', 'pipe', 'pipe'], timeout: 15000 });
   child[stream].destroy();
   const other = stream === 'stdout' ? 'stderr' : 'stdout';
   const output = { [other]: '' };

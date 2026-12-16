@@ -2,7 +2,7 @@ import { DeckOpsError, type ErrorCode } from '../errors/index.js';
 
 /**
  * Probe runs locally with the free, open-source DeckProbe engine: no credentials, no network, no
- * quota. This is the only module allowed to load `@deckflow/deckprobe`, an optional dependency,
+ * quota. This is the only module allowed to load `deckprobe`, an optional dependency,
  * and it must not reach the cloud, auth or config layers.
  */
 
@@ -71,10 +71,10 @@ export async function probeFile(path: string, options: ProbeOptions = {}, run: P
 async function loadEngine(): Promise<Engine> {
   try {
     // External in the build: the engine and its WebAssembly stay in the optional package.
-    return await import('@deckflow/deckprobe') as unknown as Engine;
+    return await import('deckprobe') as unknown as Engine;
   } catch (cause) {
-    throw DeckOpsError.unsupported('deckops probe needs the optional package @deckflow/deckprobe, which is not installed.', {
-      hint: 'Install DeckOps without --omit=optional, or add it next to DeckOps: npm install @deckflow/deckprobe@2.7.0',
+    throw DeckOpsError.unsupported('deckops probe needs the optional package deckprobe, which is not installed.', {
+      hint: 'Install DeckOps without --omit=optional, or add it next to DeckOps: npm install deckprobe@2.8.0',
       cause,
     });
   }

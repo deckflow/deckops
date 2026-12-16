@@ -27,9 +27,9 @@ importers:
         specifier: ^5.0.0
         version: 5.0.0
     optionalDependencies:
-      '@deckflow/deckprobe':
-        specifier: 2.7.0
-        version: 2.7.0
+      deckprobe:
+        specifier: 2.8.0
+        version: 2.8.0
     devDependencies:
       '@types/node':
         specifier: ^20.10.0
@@ -52,56 +52,51 @@ importers:
 
 packages:
 
-  '@deckflow/deckprobe-darwin-arm64@2.7.0':
-    resolution: {integrity: sha512-KnrDaqGrvAgl9Gs5b1TtRcXR4OGzta/rnC/QuZwWvtWs58dZ/Ewcv3hTtQNlsrXzhQRpb19CYyqJWxAgi/MBaw==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-darwin-arm64/-/deckprobe-darwin-arm64-2.7.0.tgz}
+  '@deckflow/deckprobe-darwin-arm64@2.8.0':
+    resolution: {integrity: sha512-e8i2MO05Mp9UdDX5fsE3L7IKI50mbZ8KjzYw7QL7qfVY+4TnZZdDHhpk24A3frLaqSs0KkegM5Gv5TkHwDAkew==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-darwin-arm64/-/deckprobe-darwin-arm64-2.8.0.tgz}
     engines: {node: '>=20'}
     cpu: [arm64]
     os: [darwin]
 
-  '@deckflow/deckprobe-darwin-x64@2.7.0':
-    resolution: {integrity: sha512-DWvQgC/p77XcPnYYA3XggIq0OvKod30jICVAaYG7Vo2tlRdHj47jB+SJqxJ/NXXRSPhbcwarMgI5lQSgJN4G9w==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-darwin-x64/-/deckprobe-darwin-x64-2.7.0.tgz}
+  '@deckflow/deckprobe-darwin-x64@2.8.0':
+    resolution: {integrity: sha512-kgbk6b73yek3HVqO2Rq6ieoIi2Nl3w8e2tweKeLu5Rb+cFixza/cMBwfE8seEO+8cRfXtImkwiGLVmGwvT628Q==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-darwin-x64/-/deckprobe-darwin-x64-2.8.0.tgz}
     engines: {node: '>=20'}
     cpu: [x64]
     os: [darwin]
 
-  '@deckflow/deckprobe-linux-arm64-gnu@2.7.0':
-    resolution: {integrity: sha512-p5+M2eOOV1B1jfFFV4vLj4IL3QyPyQsdH4Vza6RpN+H6kIoxij6FUDkQzyX1EIepYulK5MTV++PnjQ7p3br8NA==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-linux-arm64-gnu/-/deckprobe-linux-arm64-gnu-2.7.0.tgz}
+  '@deckflow/deckprobe-linux-arm64-gnu@2.8.0':
+    resolution: {integrity: sha512-HBz155Myo+hVUX4+RP/xjn62MtPSbv1aUyDDkgqJg+h/8a9okKHN8zAZaLsYWNbXUzUg/Y7yyIpRADRG1xhNsw==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-linux-arm64-gnu/-/deckprobe-linux-arm64-gnu-2.8.0.tgz}
     engines: {node: '>=20'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@deckflow/deckprobe-linux-arm64-musl@2.7.0':
-    resolution: {integrity: sha512-JglqGtoAMao9SllkzWBQzbZKcNYsT5rxbBRMjGkqR0CutGPt9lYKdMquFkhb7g8P0yqavXi2ckcd6tMJST7EDA==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-linux-arm64-musl/-/deckprobe-linux-arm64-musl-2.7.0.tgz}
+  '@deckflow/deckprobe-linux-arm64-musl@2.8.0':
+    resolution: {integrity: sha512-TqXKSM9dHGk0JMPfBrHjaSIE9Pq0YJ07UGSVTZVmFWq5o6L2p+oST0CX2VL76evOg40iC/6rM1aXbE3IEqHVlQ==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-linux-arm64-musl/-/deckprobe-linux-arm64-musl-2.8.0.tgz}
     engines: {node: '>=20'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@deckflow/deckprobe-linux-x64-gnu@2.7.0':
-    resolution: {integrity: sha512-+WqqMCEuaC8xJ0EcEMaSnXLXzaY62p6zSUGLSVcEd4hKrfKRL8dnPTYvMD3C5/DS6dYPGLnFyOLu9SXj6+0/OA==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-linux-x64-gnu/-/deckprobe-linux-x64-gnu-2.7.0.tgz}
+  '@deckflow/deckprobe-linux-x64-gnu@2.8.0':
+    resolution: {integrity: sha512-eC+Q2TJMBYSOzwfjdMi4AxmLN1tQIpDukDHMbC8ISwWttxI0olJ/TATJr9+gyaBL8aguZ6v2w8xyMXHEcMLh0g==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-linux-x64-gnu/-/deckprobe-linux-x64-gnu-2.8.0.tgz}
     engines: {node: '>=20'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@deckflow/deckprobe-linux-x64-musl@2.7.0':
-    resolution: {integrity: sha512-vToyX5yHDij/djNjBVQvBz/iskunYTLLZF+t6YMXwZbB7PIyh0wfe3JTfY5GyRMBCYUUPNDpoecf8idZc8cczw==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-linux-x64-musl/-/deckprobe-linux-x64-musl-2.7.0.tgz}
+  '@deckflow/deckprobe-linux-x64-musl@2.8.0':
+    resolution: {integrity: sha512-opextzvPPfwIUmoYTPOTU/25QgctYHFKPepVbkdlV/iKqDYAho/v4DBk8qEJY3wNf2FViOycWJHSoJyjm7aCHA==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-linux-x64-musl/-/deckprobe-linux-x64-musl-2.8.0.tgz}
     engines: {node: '>=20'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@deckflow/deckprobe-win32-x64-msvc@2.7.0':
-    resolution: {integrity: sha512-lBhf+2plr5zl9tyi/javywXKMz081ibphumRUwobTTKhYRzft/i7GM6213pEd+4Xu+epqglfy9wtweQywt+KjA==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-win32-x64-msvc/-/deckprobe-win32-x64-msvc-2.7.0.tgz}
+  '@deckflow/deckprobe-win32-x64-msvc@2.8.0':
+    resolution: {integrity: sha512-uH2WbQ9aB/Ye2Qi0WDeZTUExSlFDpo06d2D41mk+U4p6Wyy1soEBCpauFj6Ryv+qSAPkZBgPLTv7BLDsnt/Hqg==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe-win32-x64-msvc/-/deckprobe-win32-x64-msvc-2.8.0.tgz}
     engines: {node: '>=20'}
     cpu: [x64]
     os: [win32]
-
-  '@deckflow/deckprobe@2.7.0':
-    resolution: {integrity: sha512-xlwiAroXj+ALl9rl4bs4tSBqazEi0Q73fOMlEBtLDhXTm05DJYK2LDKRC+84+F2mIHBXbW1+CKMqN5xBgFTEUg==, tarball: https://registry.npmmirror.com/@deckflow/deckprobe/-/deckprobe-2.7.0.tgz}
-    engines: {node: '>=20'}
-    hasBin: true
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==, tarball: https://registry.npmmirror.com/@esbuild/aix-ppc64/-/aix-ppc64-0.21.5.tgz}
@@ -679,6 +674,11 @@ packages:
       supports-color:
         optional: true
 
+  deckprobe@2.8.0:
+    resolution: {integrity: sha512-65QdEc4RgXWzdsDzyZq0MoGIXAAk+LWJ6H1tFHE5Iv8CQ0anUx5887C74iW6FZm3taDZCvu2QiCJRAXv1enEcg==, tarball: https://registry.npmmirror.com/deckprobe/-/deckprobe-2.8.0.tgz}
+    engines: {node: '>=20'}
+    hasBin: true
+
   deep-eql@5.0.2:
     resolution: {integrity: sha512-h5k/5U50IJJFpzfL6nO9jaaumfjO/f2NjK/oYB2Djzm4p9L+3T9qWpZqZ2hAbLPuuYq9wrU08WQyBTL5GbPk5Q==, tarball: https://registry.npmmirror.com/deep-eql/-/deep-eql-5.0.2.tgz}
     engines: {node: '>=6'}
@@ -1115,36 +1115,25 @@ packages:
 
 snapshots:
 
-  '@deckflow/deckprobe-darwin-arm64@2.7.0':
+  '@deckflow/deckprobe-darwin-arm64@2.8.0':
     optional: true
 
-  '@deckflow/deckprobe-darwin-x64@2.7.0':
+  '@deckflow/deckprobe-darwin-x64@2.8.0':
     optional: true
 
-  '@deckflow/deckprobe-linux-arm64-gnu@2.7.0':
+  '@deckflow/deckprobe-linux-arm64-gnu@2.8.0':
     optional: true
 
-  '@deckflow/deckprobe-linux-arm64-musl@2.7.0':
+  '@deckflow/deckprobe-linux-arm64-musl@2.8.0':
     optional: true
 
-  '@deckflow/deckprobe-linux-x64-gnu@2.7.0':
+  '@deckflow/deckprobe-linux-x64-gnu@2.8.0':
     optional: true
 
-  '@deckflow/deckprobe-linux-x64-musl@2.7.0':
+  '@deckflow/deckprobe-linux-x64-musl@2.8.0':
     optional: true
 
-  '@deckflow/deckprobe-win32-x64-msvc@2.7.0':
-    optional: true
-
-  '@deckflow/deckprobe@2.7.0':
-    optionalDependencies:
-      '@deckflow/deckprobe-darwin-arm64': 2.7.0
-      '@deckflow/deckprobe-darwin-x64': 2.7.0
-      '@deckflow/deckprobe-linux-arm64-gnu': 2.7.0
-      '@deckflow/deckprobe-linux-arm64-musl': 2.7.0
-      '@deckflow/deckprobe-linux-x64-gnu': 2.7.0
-      '@deckflow/deckprobe-linux-x64-musl': 2.7.0
-      '@deckflow/deckprobe-win32-x64-msvc': 2.7.0
+  '@deckflow/deckprobe-win32-x64-msvc@2.8.0':
     optional: true
 
   '@esbuild/aix-ppc64@0.21.5':
@@ -1509,6 +1498,17 @@ snapshots:
   debug@4.4.3:
     dependencies:
       ms: 2.1.3
+
+  deckprobe@2.8.0:
+    optionalDependencies:
+      '@deckflow/deckprobe-darwin-arm64': 2.8.0
+      '@deckflow/deckprobe-darwin-x64': 2.8.0
+      '@deckflow/deckprobe-linux-arm64-gnu': 2.8.0
+      '@deckflow/deckprobe-linux-arm64-musl': 2.8.0
+      '@deckflow/deckprobe-linux-x64-gnu': 2.8.0
+      '@deckflow/deckprobe-linux-x64-musl': 2.8.0
+      '@deckflow/deckprobe-win32-x64-msvc': 2.8.0
+    optional: true
 
   deep-eql@5.0.2: {}
 

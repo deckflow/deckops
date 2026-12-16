@@ -1,0 +1,63 @@
+{
+  "name": "deckops",
+  "version": "5.0.0",
+  "description": "The DeckOps command line: probe documents locally, and render, extract and convert PDF, PPTX, DOCX, Keynote and URLs to images, video, structured JSON and Markdown through DeckOps Cloud.",
+  "type": "module",
+  "bin": {
+    "deckops": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "README.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES",
+    "LICENSE"
+  ],
+  "scripts": {
+    "prepack": "pnpm --dir ../.. run prepack:cli",
+    "postpack": "node ../../scripts/stage-package.mjs cli --clean"
+  },
+  "keywords": [
+    "cli",
+    "deckops",
+    "deckflow",
+    "pdf",
+    "pptx",
+    "docx",
+    "keynote",
+    "markdown",
+    "probe",
+    "render",
+    "extract",
+    "convert"
+  ],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deckflow/deckops.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/deckflow/deckops#readme",
+  "bugs": {
+    "url": "https://github.com/deckflow/deckops/issues"
+  },
+  "dependencies": {
+    "axios": "1.19.0",
+    "chalk": "^5.3.0",
+    "commander": "^11.1.0",
+    "eventsource-parser": "1.1.2",
+    "open": "^10.1.0",
+    "p-limit": "^5.0.0"
+  },
+  "optionalDependencies": {
+    "deckprobe": "2.8.0"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

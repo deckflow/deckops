@@ -1,33 +1,9 @@
 {
-  "name": "@deckflow/deckops",
-  "version": "4.0.1",
-  "description": "Probe, render, extract and convert documents: local DeckProbe reports, and PDF, PPTX, DOCX, Keynote and URLs to images, video, structured JSON and Markdown through DeckOps Cloud.",
+  "name": "deckops-workspace",
+  "version": "5.0.0",
+  "private": true,
+  "description": "Source of the two DeckOps distributions: the `deckops` CLI (packages/cli) and the `@deckops/sdk` TypeScript SDK (packages/sdk).",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./browser": {
-      "types": "./dist/browser/index.d.ts",
-      "import": "./dist/browser/index.js",
-      "default": "./dist/browser/index.js"
-    },
-    "./package.json": "./package.json"
-  },
-  "bin": {
-    "deckops": "dist/cli.js"
-  },
-  "files": [
-    "dist",
-    "skills",
-    "README.md",
-    "CHANGELOG.md",
-    "THIRD_PARTY_NOTICES",
-    "LICENSE"
-  ],
   "scripts": {
     "build": "pnpm build:node && pnpm build:browser",
     "build:node": "tsup --config tsup.config.ts",
@@ -43,27 +19,16 @@
     "typecheck:browser-consumer": "tsc -p tsconfig.browser-consumer.json --noEmit",
     "check:skill": "node scripts/check-skill.mjs",
     "check:browser": "pnpm typecheck:browser && pnpm test:browser && pnpm build:browser && pnpm typecheck:browser-consumer && node scripts/check-browser.mjs",
-    "check": "pnpm check:skill && pnpm typecheck && pnpm typecheck:browser && pnpm test && pnpm build && pnpm typecheck:browser-consumer && node scripts/check-browser.mjs && pnpm check:boundaries && pnpm check:read",
+    "check": "pnpm check:skill && pnpm typecheck && pnpm typecheck:browser && pnpm test && pnpm build && pnpm typecheck:browser-consumer && node scripts/check-browser.mjs && pnpm check:boundaries && pnpm check:distributions && pnpm check:read",
     "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:distributions": "node scripts/check-distributions.mjs",
     "check:package": "node scripts/generate-fixtures.mjs && pnpm build && node scripts/check-package-size.mjs",
     "browser:smoke": "node scripts/browser-smoke.mjs",
-    "prepack": "pnpm check:skill && pnpm build && pnpm typecheck:browser-consumer && node scripts/check-browser.mjs",
+    "prepack:cli": "pnpm check:skill && pnpm build && pnpm check:boundaries && pnpm check:distributions && node scripts/stage-package.mjs cli",
+    "prepack:sdk": "pnpm build && pnpm typecheck:browser-consumer && node scripts/check-browser.mjs && pnpm check:boundaries && pnpm check:distributions && node scripts/stage-package.mjs sdk",
     "conformance": "node scripts/conformance.mjs",
     "check:read": "node scripts/check-read.mjs"
   },
-  "keywords": [
-    "cli",
-    "deckflow",
-    "pdf",
-    "pptx",
-    "docx",
-    "keynote",
-    "markdown",
-    "probe",
-    "render",
-    "extract",
-    "convert"
-  ],
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -93,11 +58,7 @@
     "node": ">=22.18.0"
   },
   "packageManager": "pnpm@9.15.0",
-  "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org/"
-  },
   "optionalDependencies": {
-    "@deckflow/deckprobe": "2.7.0"
+    "deckprobe": "2.8.0"
   }
 }

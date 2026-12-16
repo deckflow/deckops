@@ -2,24 +2,47 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DISTRIBUTIONS, directoryOf, root, stage, unstage } from './distributions.mjs';
 
 /**
- * Release budget: tarball ≤ 1 MiB; `--omit=optional` production install ≤ 12 MiB with no native
+ * Release budget for the two tarballs, packed and installed the way a user gets them.
+ *
+ * `deckops`: tarball ≤ 1 MiB; `--omit=optional` production install ≤ 12 MiB with no native
  * binaries and no install scripts; `formats --json` cold start P95 ≤ 300 ms. The default install
  * adds the optional probe engine (WebAssembly plus one native platform package): its size is
- * recorded and `deckops probe` must work from it.
+ * recorded and `deckops probe` must work from it. The package is a command only: importing it fails.
+ *
+ * `@deckops/sdk`: tarball ≤ 1 MiB; installs without the CLI's dependencies and without a command;
+ * both entries import, and `probe` works in the default install.
  */
 const MiB = 1024 * 1024;
-const root = path.resolve(import.meta.dirname, '..');
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'deckops-package-check-'));
-let tarball;
+const tarballs = [];
+/** Stage the shared files, pack without lifecycle scripts (the caller has built), and unstage. */
+const pack = (key) => {
+  stage(key);
+  try {
+    const item = JSON.parse(execFileSync('npm', ['pack', '--json', '--ignore-scripts'], { cwd: directoryOf(key), encoding: 'utf8' }))[0];
+    if (!item?.filename) throw new Error('npm pack returned no tarball.');
+    tarballs.push(path.join(directoryOf(key), item.filename));
+    if (item.name !== DISTRIBUTIONS[key].name) throw new Error(`Packed ${item.name}; expected ${DISTRIBUTIONS[key].name}.`);
+    if (item.size > MiB) throw new Error(`${item.name} tarball is ${(item.size / MiB).toFixed(2)} MiB; limit is 1 MiB.`);
+    const files = item.files.map((file) => file.path);
+    for (const expected of ['package.json', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES', 'CHANGELOG.md']) {
+      if (!files.includes(expected)) throw new Error(`${item.name} tarball is missing ${expected}.`);
+    }
+    return { ...item, files, tarball: tarballs.at(-1) };
+  } finally {
+    unstage(key);
+  }
+};
+const importIn = (directory, code) => execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: directory, encoding: 'utf8' }).trim();
 
 try {
-  const packed = JSON.parse(execFileSync('npm', ['pack', '--json', '--ignore-scripts'], { cwd: root, encoding: 'utf8' }));
-  const item = packed[0];
-  if (!item?.filename) throw new Error('npm pack returned no tarball.');
-  if (item.size > MiB) throw new Error(`npm tarball is ${(item.size / MiB).toFixed(2)} MiB; limit is 1 MiB.`);
-  tarball = path.join(root, item.filename);
+  const item = pack('cli');
+  const tarball = item.tarball;
+  const strays = item.files.filter((file) => /\.d\.ts$|^dist\/(?:index\.|browser\/)/.test(file));
+  if (strays.length) throw new Error(`deckops is a pure CLI; its tarball carries library files:\n${strays.join('\n')}`);
   const install = (name, flags) => {
     const installDir = path.join(workspace, name); fs.mkdirSync(installDir);
     fs.writeFileSync(path.join(installDir, 'package.json'), '{"private":true}');
@@ -31,7 +54,7 @@ try {
       return names.map((script) => `${path.relative(installDir, file)}: ${script}`);
     });
     if (installScripts.length) throw new Error(`Production install declares install scripts:\n${installScripts.join('\n')}`);
-    return { modules, bytes: sizeOf(modules), cli: path.join(modules, '.bin', 'deckops') };
+    return { installDir, modules, bytes: sizeOf(modules), cli: path.join(modules, '.bin', 'deckops') };
   };
 
   const strict = install('strict', ['--omit=dev', '--omit=optional']);
@@ -49,6 +72,10 @@ try {
     throw new Error(`probe failed in the default install:\n${JSON.stringify(report)}`);
   }
 
+  const imported = importIn(strict.installDir, `try { await import('deckops'); console.log('imported'); } catch (error) { console.log(error.code); }`);
+  if (imported !== 'ERR_MODULE_NOT_FOUND') throw new Error(`deckops must not be importable from an install; got ${imported}.`);
+  if (fs.existsSync(path.join(strict.modules, '@deckops'))) throw new Error('deckops must not install @deckops/sdk: the CLI is self-contained.');
+
   const cli = strict.cli;
   const skillsContainer = path.join(workspace, 'agent-skills');
   const skillReceipt = JSON.parse(execFileSync(cli, ['install', '--skills', '--dir', skillsContainer, '--json'], { encoding: 'utf8' }));
@@ -64,10 +91,47 @@ try {
   }).sort((a, b) => a - b);
   const p95 = coldStarts[Math.ceil(coldStarts.length * 0.95) - 1];
   if (p95 > 300) throw new Error(`formats cold-start P95 is ${p95.toFixed(0)} ms; limit is 300 ms.`);
-  process.stdout.write(`tarball ${(item.size / 1024).toFixed(0)} KiB; production install ${(strict.bytes / MiB).toFixed(2)} MiB (--omit=optional), ` +
+  process.stdout.write(`deckops: tarball ${(item.size / 1024).toFixed(0)} KiB; production install ${(strict.bytes / MiB).toFixed(2)} MiB (--omit=optional), ` +
     `${(full.bytes / MiB).toFixed(2)} MiB with the probe engine; cold-start P95 ${p95.toFixed(0)} ms\n`);
+
+  // @deckops/sdk: the library, installed on its own.
+  const sdk = pack('sdk');
+  const sdkInstall = (name, flags) => {
+    const installDir = path.join(workspace, name); fs.mkdirSync(installDir);
+    fs.writeFileSync(path.join(installDir, 'package.json'), '{"private":true,"type":"module"}');
+    execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--prefer-online', ...flags, sdk.tarball], { cwd: installDir, stdio: 'inherit' });
+    return installDir;
+  };
+  const lean = sdkInstall('sdk-strict', ['--omit=dev', '--omit=optional']);
+  const leanModules = path.join(lean, 'node_modules');
+  if (fs.existsSync(path.join(leanModules, '.bin', 'deckops'))) throw new Error('@deckops/sdk must not install a command.');
+  for (const cliOnly of ['commander', 'chalk', 'open', 'deckops']) {
+    if (fs.existsSync(path.join(leanModules, cliOnly))) throw new Error(`@deckops/sdk installed the CLI dependency ${cliOnly}.`);
+  }
+  if (filesUnder(leanModules).some((file) => file.endsWith('.node'))) throw new Error('@deckops/sdk production install contains native binaries.');
+  const entries = JSON.parse(importIn(lean, `
+    const node = await import('@deckops/sdk');
+    const browser = await import('@deckops/sdk/browser');
+    const { default: manifest } = await import('@deckops/sdk/package.json', { with: { type: 'json' } });
+    const unsupported = await node.probe(${JSON.stringify(path.join(root, 'tests/generated/test.pdf'))}).then(() => 'ok', (error) => error.code);
+    console.log(JSON.stringify({ node: Object.keys(node), browser: Object.keys(browser), name: manifest.name, bin: manifest.bin ?? null, unsupported }));`));
+  for (const name of ['createClient', 'probe', 'isDeckOpsError', 'DeckOpsError', 'resolveCredentials']) {
+    if (!entries.node.includes(name)) throw new Error(`Installed @deckops/sdk does not export ${name}.`);
+  }
+  if (!entries.browser.includes('createClient') || entries.browser.includes('probe')) throw new Error('Installed @deckops/sdk/browser has the wrong exports.');
+  if (entries.name !== '@deckops/sdk' || entries.bin !== null) throw new Error('Installed @deckops/sdk manifest is not the library manifest.');
+  if (entries.unsupported !== 'unsupported') throw new Error(`Without optional dependencies, SDK probe must reject as unsupported; got ${entries.unsupported}.`);
+  for (const declaration of ['dist/index.d.ts', 'dist/browser/index.d.ts']) {
+    if (!fs.existsSync(path.join(leanModules, '@deckops/sdk', declaration))) throw new Error(`Installed @deckops/sdk is missing ${declaration}.`);
+  }
+  const probed = JSON.parse(importIn(sdkInstall('sdk-default', ['--omit=dev']), `
+    const { probe } = await import('@deckops/sdk');
+    console.log(JSON.stringify(await probe(${JSON.stringify(path.join(root, 'tests/generated/test.pdf'))}, { targets: ['page_count'] })));`));
+  if (probed.status !== 'ok' || probed.results['pdf.page_count']?.value !== 1) throw new Error(`SDK probe failed in the default install:\n${JSON.stringify(probed)}`);
+  process.stdout.write(`@deckops/sdk: tarball ${(sdk.size / 1024).toFixed(0)} KiB; production install ${(sizeOf(leanModules) / MiB).toFixed(2)} MiB (--omit=optional); ` +
+    'Node and browser entries import, probe works with the engine\n');
 } finally {
-  if (tarball) fs.rmSync(tarball, { force: true });
+  for (const tarball of tarballs) fs.rmSync(tarball, { force: true });
   fs.rmSync(workspace, { recursive: true, force: true });
 }
 

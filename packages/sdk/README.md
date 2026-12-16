@@ -1,0 +1,108 @@
+# @deckops/sdk
+
+> The DeckOps TypeScript SDK for Node.js and browsers: probe, render, extract and convert PDF, PPTX, DOCX, Keynote and web pages.
+
+DeckOps has four atomic capabilities. **Probe** runs locally and free with the open-source [DeckProbe](https://github.com/deckflow/deckprobe) engine and never uploads; it is in the Node.js entry only. **Render**, **Extract** and **Convert** run in DeckOps Cloud: the client uploads the source once, waits for the task and returns the result with signed URLs. **Those three upload the document to DeckFlow's cloud.**
+
+The cloud parses a document once and reuses that parse for 7 days: converting and then extracting the same file in the same space is one parse and one charge, from any machine.
+
+## Install
+
+```bash
+npm install @deckops/sdk
+```
+
+| Entry | Import | Runs in |
+| --- | --- | --- |
+| Node.js | `@deckops/sdk` | Node.js 22.18 or newer; paths as inputs, the shared credential chain, local `probe` |
+| Browser | `@deckops/sdk/browser` | browsers and SSR; one self-contained ESM file, no probe, no `apiKey` |
+
+The package is ESM only and has no command. The `deckops` command line is its own package: `npx deckops`. `deckprobe` is an optional dependency of the Node.js entry: installing with `--omit=optional` keeps everything except `probe`, which then rejects with `unsupported`.
+
+## Node.js
+
+```ts
+import { createClient, probe, isDeckOpsError } from '@deckops/sdk';
+
+const report = await probe('report.pdf', { targets: ['page_count'] });  // local; no client, no network
+
+const ops = createClient();                         // credentials resolve on the first cloud call
+const markdown = await ops.convert('report.pdf');   // { content, images, format, pages, reusedParse, tasks, … }
+const json = await ops.extract('report.pdf', { to: 'json' });          // one upload, reused parse
+const frames = await ops.render('deck.pptx', { to: 'image', pages: [1, 2], imageFormat: 'webp' });
+await frames.outputs[0].blob();                     // signed URL, no credentials needed
+```
+
+`createClient({ apiKey, token, spaceId, apiBase })` resolves the rest through the shared credential chain. The SDK returns results with signed URLs and writes nothing; the CLI writes files. Inputs are paths, `{ file, name }` or `{ url }`. Every call takes `signal`, `spaceId`, `timeout` (seconds for the whole call, default 300), `onProgress`, `useEventStream` and `pollInterval`; `convert` adds `anchors`, `splitPages`, `strict`, `imageRefs: 'url' | 'path'`, and extract and convert take the parse options. `ops.tasks.get / wait / download` and `ops.files.upload` are the low level; a task reports `status`, `credits`, `consumedMS`, `createdAt` and `completedAt` as the server billed it. Unknown options — including removed ones such as `preflight` or `out` — are a `usage_error`, never silently ignored.
+
+Credentials live in `~/.deckflow/credentials` and are shared with the `deckops` CLI (`deckops auth login`). Each field resolves independently through options → environment → file: `apiKey` / `DECKOPS_API_KEY` / `DECKFLOW_API_KEY`, and likewise `token`, `spaceId` (`DECKOPS_SPACE_ID`) and `apiBase` (`DECKOPS_API_BASE`); `DECKFLOW_CONFIG_DIR` moves the directory. `resolveCredentials()` and `writeSharedCredentials()` read and write that file. Without any credential the cloud treats a call as a guest with a small daily quota (`quota_error`); a rejected credential is an `auth_error`, never a silent guest.
+
+## Browser
+
+```ts
+import { createClient, isDeckOpsError } from '@deckops/sdk/browser';
+
+const ops = createClient({
+  apiBase: '/api/deckops',             // an authenticated same-origin proxy (recommended)
+  // or: apiBase: 'https://app.deckflow.com/v1', token: userAccessToken, spaceId,
+  //     onUnauthorized: async () => refreshUserAccessToken(), authUuid,
+});
+
+const controller = new AbortController();
+const markdown = await ops.convert(file, {   // File from <input type="file">
+  signal: controller.signal,
+  timeout: 300,                              // seconds for the whole call
+  onProgress(event) {
+    if (event.phase === 'task') console.log(event.type, event.id, event.status);
+    else console.log(event.phase, event.progress);                  // upload | download, 0..1
+  },
+});
+markdown.content;                            // image links are signed URLs (imageRefs: 'url')
+const json = await ops.extract(file, { to: 'json' });               // the same File is not uploaded again
+json.content; json.schemaVersion; json.assets;
+```
+
+Inputs are `File`, `{ file: Blob | Uint8Array | ArrayBuffer, name }` or `{ url }`; paths, unnamed Blobs and Node options are rejected before any request, and so is any option the client does not know (`usage_error` naming it). Results carry `content`, `format`, `pages`, `reusedParse`, `warnings`, `tasks` (`{ type, id }`) and `outputs`; `images` / `assets` are the matching outputs, and `RemoteFile.blob()` fetches one. Progress events belong to the call that made them: `upload` (0–1, at once 1 when the file is reused), `task` (on creation and each status change, `completed` before `download`) and `download`.
+
+**Authentication.** Never put a server API key in browser code; the browser client has no `apiKey` option. Prefer a backend proxy that checks the user, tenant and `spaceId` on every operation. Connect directly only with a short-lived, user-scoped token. A 401 calls `onUnauthorized` once (concurrent 401s share the refresh, and a request sent before it simply retries with the new token); return a nonempty token for the same user and the request is retried once, in its own space. A failed refresh rejects with `auth_error` and never falls back to a guest; requests that create tasks are never retried. The device id is `authUuid` when given, otherwise localStorage `df_uuid` (created when missing), sent as `X-Auth-UUID`; any 1–100 visible ASCII characters will do, so an app's own UUID or nanoid is reused.
+
+**Errors and cancellation.** Failures are `DeckOpsError` (`code`, `message`, `hint`, `taskId`, `details`); `isDeckOpsError(error, 'quota_error')` narrows them, and a quota error carries the server's message and keeps its body in `details` for a top-up dialog. A timeout carries the task id and `details.reason === 'timeout'`. Aborting rejects with the signal's own `reason` (an `AbortError` `DOMException` without one) and does not cancel a submitted cloud task; `ops.tasks.get(id, { spaceId })` reports it later.
+
+**CORS for direct access.** Allow your origin on the API (including `GET /tools/capabilities` and `PUT /files/:id/status/uploaded`), the SSE stream, signed upload URLs and result downloads; allow the `X-Auth-Token`, `X-Auth-UUID`, `Content-Type` and `response-event-stream` headers; expose `ETag` for multipart uploads. Treat Markdown as untrusted input. The entry is framework-independent ESM without Workers or WebAssembly, sends no request and touches no storage when imported, is safe to import during SSR, and needs Fetch, Web Crypto, Blob/File and AbortController.
+
+## Errors
+
+Every failure is a `DeckOpsError` with one of these codes; `EXIT_CODES` maps each to the exit code the CLI uses.
+
+| exit | `error.code` | meaning |
+| --- | --- | --- |
+| 2 | `usage_error` | bad or removed flag, or an option that cannot apply to this input |
+| 3 | `unsupported` | an input, target or combination the route table does not have, or a server without it |
+| 4 | `auth_error` | credential missing, rejected or expired |
+| 5 | `input_error`, `asset_error`, `ir_*` | fixable by the caller — each carries a hint |
+| 6 | `backend_error` | task failed or timed out, or the API was unreachable; carries the taskId when one exists |
+| 7 | `not_implemented` | reserved verbs (`modify`, `export`) |
+| 8 | `quota_error` | quota or package balance exhausted |
+
+Error codes, result shapes and the shared credential file are public contracts; changing any of them is a breaking change recorded in `CHANGELOG.md`.
+
+## Other interfaces
+
+| Interface | Installation |
+| --- | --- |
+| CLI | `npx deckops` |
+| TypeScript SDK (this package) | `npm install @deckops/sdk` |
+| Agent Skills | `npx skills add deckflow/deckops` |
+
+Source, issues and the changelog are at [github.com/deckflow/deckops](https://github.com/deckflow/deckops).
+
+## Versions
+
+5.0.0 is the first release of this SDK under the name `@deckops/sdk`; 1.x–4.x were published as `@deckflow/deckops`, which is no longer on npm. The API is that of 4.0.1: replace `@deckflow/deckops` with `@deckops/sdk` and `@deckflow/deckops/browser` with `@deckops/sdk/browser`. `@deckops/sdk` 0.x on npm is an earlier, unrelated DeckFlow tools SDK, since renamed `@deckflow/decktools-sdk`.
+
+## License
+
+Copyright (c) 2026 DeckFlow. Licensed under the [Apache License 2.0](https://github.com/deckflow/deckops/blob/main/LICENSE) (`Apache-2.0`).
+Third-party components retain their own licenses and notices; see
+[THIRD_PARTY_NOTICES](https://github.com/deckflow/deckops/blob/main/THIRD_PARTY_NOTICES). The optional `deckprobe` engine is a separate
+package under its own license.

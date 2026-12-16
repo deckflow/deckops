@@ -7,27 +7,38 @@ import path from 'node:path';
  * local engines and Node-only code out of the layers that must stay portable.
  */
 const root = path.resolve(import.meta.dirname, '..');
-if (!fs.existsSync(path.join(root, 'dist'))) {
-  console.error('check-boundaries: dist/ is missing; run pnpm build first.');
-  process.exit(1);
+/** Built output of the two distributions: the `deckops` CLI and the `@deckops/sdk` library. */
+const DIST = ['packages/cli/dist', 'packages/sdk/dist'];
+for (const directory of DIST) {
+  if (!fs.existsSync(path.join(root, directory))) {
+    console.error(`check-boundaries: ${directory}/ is missing; run pnpm build first.`);
+    process.exit(1);
+  }
 }
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const readManifest = (relative) => JSON.parse(fs.readFileSync(path.join(root, relative), 'utf8'));
+/** The private workspace manifest and the two published ones; scripts/check-distributions.mjs checks their shape. */
+const manifests = ['package.json', 'packages/cli/package.json', 'packages/sdk/package.json'].map((file) => ({ file, manifest: readManifest(file) }));
+/**
+ * Registry SDKs this code must never be built on. `@deckops/sdk` is this repository's own
+ * library: it is built from src/, so neither a manifest nor a source file may pull a published
+ * copy of it (or of DeckTools) back in.
+ */
 const sdkPackages = /@(?:deckops|decktools)\/sdk|@deckflow\/(?:cloud-client|decktools-sdk)/;
 const parsingPackages = /deckprobe|pdf-lite-parse|pdfjs|^parse5$|^saxes$|^canvas$|@napi-rs\/canvas/;
 /** The local probe engine: optional, and loaded only by src/ops/probe.ts. */
-const PROBE_ENGINE = '@deckflow/deckprobe';
+const PROBE_ENGINE = 'deckprobe';
 
-assert.equal(manifest.name, '@deckflow/deckops');
-assert.deepEqual(manifest.bin, { deckops: 'dist/cli.js' }, 'Only the product CLI may be exported');
-for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
-  for (const [name, spec] of Object.entries(manifest[section] ?? {})) {
-    assert.ok(!['decktools', 'deckops'].includes(name), 'The product must not depend on either tools CLI');
-    assert.doesNotMatch(`${name} ${spec}`, sdkPackages, `Forbidden SDK dependency in ${section}: ${name}`);
-    if (name === PROBE_ENGINE) assert.equal(section, 'optionalDependencies', `${PROBE_ENGINE} must stay an optional dependency`);
-    else assert.doesNotMatch(name, parsingPackages, `Document parsing dependency in ${section}: ${name}`);
-    if (section !== 'devDependencies') assert.notEqual(name, 'fflate', `fflate is a runtime dependency in ${section}`);
-    assert.doesNotMatch(spec, /^(?:file:|link:|workspace:)|deckflow\/(?:decktools|deckops)(?:\W|$)/,
-      'Product builds must not depend on a sibling checkout or tool repository');
+for (const { file, manifest } of manifests) {
+  for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
+    for (const [name, spec] of Object.entries(manifest[section] ?? {})) {
+      assert.ok(!['decktools', 'deckops'].includes(name), `${file}: nothing here depends on a CLI package`);
+      assert.doesNotMatch(`${name} ${spec}`, sdkPackages, `Forbidden SDK dependency in ${file} ${section}: ${name}`);
+      if (name === PROBE_ENGINE) assert.equal(section, 'optionalDependencies', `${file}: ${PROBE_ENGINE} must stay an optional dependency`);
+      else assert.doesNotMatch(name, parsingPackages, `Document parsing dependency in ${file} ${section}: ${name}`);
+      if (section !== 'devDependencies') assert.notEqual(name, 'fflate', `fflate is a runtime dependency in ${file} ${section}`);
+      assert.doesNotMatch(spec, /^(?:file:|link:|workspace:)|deckflow\/(?:decktools|deckops)(?:\W|$)/,
+        `${file}: builds must not depend on a sibling checkout, a workspace link or a tool repository`);
+    }
   }
 }
 assert.doesNotMatch(fs.readFileSync(path.join(root, 'pnpm-lock.yaml'), 'utf8'), sdkPackages);
@@ -63,11 +74,12 @@ for (const [label, pattern] of [
   ['functions', /=>|\bfunction\b/], ['classes', /\bclass\b/], ['control flow', /\b(?:if|for|while|switch|try)\s*[({]/],
   ['awaits', /\bawait\b/], ['constructors', /\bnew\s/], ['network or filesystem', /\b(?:fetch|require|process|globalThis)\b/],
 ]) assert.doesNotMatch(routes, pattern, `src/ops/routes.ts must be declarative; found ${label}`);
-for (const { name, content } of [...sourceFiles('src'), ...sourceFiles('dist')]) {
+for (const { name, content } of [...sourceFiles('src'), ...DIST.flatMap(sourceFiles)]) {
   assert.doesNotMatch(content, importOf('(?:@(?:deckops|decktools)\\/sdk|@deckflow\\/(?:cloud-client|decktools-sdk))'), `Forbidden SDK import in ${name}`);
 }
-const wasm = fs.readdirSync(path.join(root, 'dist'), { recursive: true }).filter((relative) => relative.endsWith('.wasm'));
+const wasm = DIST.flatMap((directory) => fs.readdirSync(path.join(root, directory), { recursive: true })
+  .filter((relative) => relative.endsWith('.wasm')).map((relative) => `${directory}/${relative}`));
 assert.deepEqual(wasm, [], 'dist/ must not ship WebAssembly');
-assert.doesNotMatch(fs.readFileSync(path.join(root, 'dist/browser/index.js'), 'utf8'), /deckprobe/, 'The browser entry must not carry the probe engine');
+assert.doesNotMatch(fs.readFileSync(path.join(root, 'packages/sdk/dist/browser/index.js'), 'utf8'), /deckprobe/, 'The browser entry must not carry the probe engine');
 
-console.log('Boundaries: dependencies, source layers, worker/node imports, probe isolation, declarative routes and dist passed.');
+console.log('Boundaries: dependencies, source layers, worker/node imports, probe isolation, declarative routes and both dist/ trees passed.');
