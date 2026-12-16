@@ -26,7 +26,7 @@ const manifests = ['package.json', 'packages/cli/package.json', 'packages/sdk/pa
 const sdkPackages = /@(?:deckops|decktools)\/sdk|@deckflow\/(?:cloud-client|decktools-sdk)/;
 const parsingPackages = /deckprobe|pdf-lite-parse|pdfjs|^parse5$|^saxes$|^canvas$|@napi-rs\/canvas/;
 /** The local probe engine: optional, and loaded only by src/ops/probe.ts. */
-const PROBE_ENGINE = '@deckflow/deckprobe';
+const PROBE_ENGINE = 'deckprobe';
 
 for (const { file, manifest } of manifests) {
   for (const section of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {

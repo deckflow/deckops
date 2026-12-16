@@ -17,7 +17,7 @@ npm install @deckops/sdk
 | Node.js | `@deckops/sdk` | Node.js 22.18 or newer; paths as inputs, the shared credential chain, local `probe` |
 | Browser | `@deckops/sdk/browser` | browsers and SSR; one self-contained ESM file, no probe, no `apiKey` |
 
-The package is ESM only and has no command. The `deckops` command line is its own package: `npx deckops`. `@deckflow/deckprobe` is an optional dependency of the Node.js entry: installing with `--omit=optional` keeps everything except `probe`, which then rejects with `unsupported`.
+The package is ESM only and has no command. The `deckops` command line is its own package: `npx deckops`. `deckprobe` is an optional dependency of the Node.js entry: installing with `--omit=optional` keeps everything except `probe`, which then rejects with `unsupported`.
 
 ## Node.js
 
@@ -104,5 +104,5 @@ Source, issues and the changelog are at [github.com/deckflow/deckops](https://gi
 
 Copyright (c) 2026 DeckFlow. Licensed under the [Apache License 2.0](https://github.com/deckflow/deckops/blob/main/LICENSE) (`Apache-2.0`).
 Third-party components retain their own licenses and notices; see
-[THIRD_PARTY_NOTICES](https://github.com/deckflow/deckops/blob/main/THIRD_PARTY_NOTICES). The optional `@deckflow/deckprobe` engine is a separate
+[THIRD_PARTY_NOTICES](https://github.com/deckflow/deckops/blob/main/THIRD_PARTY_NOTICES). The optional `deckprobe` engine is a separate
 package under its own license.

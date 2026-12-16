@@ -13,7 +13,7 @@ node/     Node only: source reading, the cache index (sha256 → fileId, submiss
 cli/      commander assembly, option parsing, output rendering and exit codes
 ```
 
-`ops/probe.ts` is the one local verb: it loads the optional `@deckflow/deckprobe` engine and
+`ops/probe.ts` is the one local verb: it loads the optional `deckprobe` engine and
 nothing from the cloud, credential or configuration layers.
 
 `browser/index.ts` is the client bound to the browser runtime. `config/` and `auth/` hold the

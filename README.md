@@ -79,5 +79,5 @@ Copyright (c) 2026 DeckFlow. DeckOps-owned code is licensed under the
 Versions published as `@deckflow/deckops` keep the license they were published under: 3.x and 4.x
 under `Apache-2.0`, 2.x under `AGPL-3.0-only`, 1.x under MIT.
 Third-party components retain their own licenses and notices; see
-[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). The optional `@deckflow/deckprobe` engine is a separate
+[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES). The optional `deckprobe` engine is a separate
 package under its own license.

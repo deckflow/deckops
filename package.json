@@ -59,6 +59,6 @@
   },
   "packageManager": "pnpm@9.15.0",
   "optionalDependencies": {
-    "@deckflow/deckprobe": "2.7.0"
+    "deckprobe": "2.8.0"
   }
 }

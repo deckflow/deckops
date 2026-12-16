@@ -11,7 +11,7 @@ const node: Options = {
   sourcemap: true,
   clean: true,
   // The optional probe engine (with its WebAssembly) is loaded from node_modules at run time.
-  external: ['@deckflow/deckprobe'],
+  external: ['deckprobe'],
 };
 
 export default defineConfig([

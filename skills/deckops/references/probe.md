@@ -54,4 +54,4 @@ Read `results[<id>].status` before `value`: `resolved` and `estimated` carry a v
 
 Errors use the DeckOps error envelope: `usage_error` for a bad target or level, `unsupported`
 for a format DeckProbe does not know, `input_error` for a damaged or unreadable file. Without
-the optional `@deckflow/deckprobe` package, probe reports `unsupported` with the install command.
+the optional `deckprobe` package, probe reports `unsupported` with the install command.
