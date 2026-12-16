@@ -17,7 +17,7 @@ node scripts/browser-smoke.mjs
 ```
 
 Open the printed localhost URL and click **Run browser checks**. The page imports
-`dist/browser/index.js` directly as an ES module, without a bundler, Node globals,
+`packages/sdk/dist/browser/index.js` directly as an ES module, without a bundler, Node globals,
 or browser automation dependency. A successful run displays `PASS — 17/17 browser
 checks`. `DECKOPS_SMOKE_PORT` optionally fixes the server port.
 

@@ -1,4 +1,4 @@
-import { createClient, DeckOpsError, isDeckOpsError } from '/dist/browser/index.js';
+import { createClient, DeckOpsError, isDeckOpsError } from '/packages/sdk/dist/browser/index.js';
 
 const button = document.querySelector('#run');
 const summary = document.querySelector('#summary');

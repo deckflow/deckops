@@ -3,7 +3,8 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const skill = path.join(root, 'skills/deckops');
-const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+/** The skill drives the CLI, so it follows the `deckops` package: its version and its tarball. */
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'packages/cli/package.json'), 'utf8'));
 const expected = [
   'LICENSE',
   'NOTICE',
@@ -38,8 +39,9 @@ for (const forbidden of ['/Volumes/workspace/', '/Users/fei/', 'TODO', 'PLACEHOL
   if (combined.includes(forbidden)) throw new Error(`Skill resources contain a development-only value: ${forbidden}`);
 }
 
-if (!combined.includes(`@deckflow/deckops@${pkg.version}`)) throw new Error('Skill npx examples and package version have drifted.');
-if (!pkg.files?.includes('skills')) throw new Error('package.json files must include skills.');
+if (!combined.includes(`npx -y deckops@${pkg.version}`)) throw new Error('Skill npx examples and package version have drifted.');
+if (/@deckflow\/deckops|@deckops\/sdk/.test(combined)) throw new Error('The skill runs the deckops CLI; it must not name the former package or the SDK.');
+if (!pkg.files?.includes('skills')) throw new Error('packages/cli/package.json files must include skills.');
 const license = fs.readFileSync(path.join(skill, 'LICENSE'), 'utf8');
 if (!license.includes('Apache License') || !license.includes('Version 2.0, January 2004')) throw new Error('Skill LICENSE is not the Apache-2.0 text.');
 

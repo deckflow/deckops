@@ -1,5 +1,44 @@
 # Changelog
 
+## 5.0.0 — 2026-12-16 — Two packages: `deckops` and `@deckops/sdk`
+
+Breaking, in packaging only. `@deckflow/deckops`, which carried both the command line and the
+SDK, is replaced by two packages built from the same source and released together at the same
+version. `@deckflow/deckops` 1.x–4.x are no longer on npm.
+
+| Package | Contents | Install |
+| --- | --- | --- |
+| `deckops` | the `deckops` command; a `bin`, no `exports` | `npx deckops`, `npm install -g deckops` |
+| `@deckops/sdk` | the Node.js entry and `@deckops/sdk/browser`; no `bin` | `npm install @deckops/sdk` |
+
+The command line (verbs, flags, `--json` envelopes, exit codes, files on disk), the SDK API, the
+error codes and the shared credential file are those of 4.0.1.
+
+Moving from `@deckflow/deckops`:
+
+- **Node.js.** `import … from '@deckflow/deckops'` becomes `import … from '@deckops/sdk'`.
+- **Browser.** `import … from '@deckflow/deckops/browser'` becomes `import … from '@deckops/sdk/browser'`.
+  A lockfile that resolves `@deckflow/deckops` no longer installs: change the dependency.
+- **CLI.** `npx -y @deckflow/deckops` becomes `npx deckops`. A global install of
+  `@deckflow/deckops` also provides a `deckops` command: run
+  `npm uninstall -g @deckflow/deckops && npm install -g deckops`. The command reads the same
+  `~/.deckflow/credentials`, `~/.deckflow/deckops/config.json` and `~/.cache/deckops`.
+- `deckops` is a command only. It has no `main`, `types` or `exports`, and `import 'deckops'` fails
+  with `ERR_MODULE_NOT_FOUND`; it does not depend on `@deckops/sdk` either. `@deckops/sdk` installs
+  no command and none of the CLI's dependencies (`commander`, `chalk`, `open`).
+- `@deckflow/deckprobe` stays an optional dependency of both packages.
+- The Agent Skill runs `npx -y deckops@5.0.0` and also installs from the repository with
+  `npx skills add deckflow/deckops`; `deckops install --skills` is unchanged.
+
+`deckops` 0.x and `@deckops/sdk` 0.x were the DeckFlow tools CLI and SDK, which continue as
+`decktools` and `@deckflow/decktools-sdk`. Their versions stay published; `deckops@0.7.4` pins
+`@deckops/sdk@0.7.4` exactly, so this release does not change what an existing install resolves.
+
+Repository: the root is a private workspace; `packages/cli` and `packages/sdk` hold the two
+manifests and READMEs, and `pnpm build` writes each package's `dist/`. `check:distributions` holds
+the two packages to their shape, one version, and dependencies that match what each built file
+imports; `check:package` packs, installs and runs both tarballs.
+
 ## 4.0.1 — 2026-10-21 — Browser runtime fixes
 
 Fixes from runtime checks of the 4.0.0 browser entry in platform-slide-editor.

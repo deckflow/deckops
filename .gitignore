@@ -1,6 +1,14 @@
 node_modules/
 dist/
 coverage/
+
+# Copied into each package only while it is packed (scripts/stage-package.mjs).
+/packages/*/LICENSE
+/packages/*/THIRD_PARTY_NOTICES
+/packages/*/CHANGELOG.md
+/packages/cli/skills/
+/packages/*/*.tgz
+
 *.log
 .DS_Store
 .env

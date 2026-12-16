@@ -2,7 +2,7 @@ import { defineConfig } from 'tsup';
 
 export default defineConfig({
   entry: { index: 'src/browser/index.ts' },
-  outDir: 'dist/browser',
+  outDir: 'packages/sdk/dist/browser',
   tsconfig: 'tsconfig.browser.json',
   format: ['esm'],
   platform: 'browser',

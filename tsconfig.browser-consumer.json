@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.browser.json",
-  "include": ["type-tests/browser/**/*.ts"]
+  "include": ["packages/sdk/type-tests/browser/**/*.ts"]
 }

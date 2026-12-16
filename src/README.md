@@ -21,6 +21,24 @@ shared credential chain and login flow the Node layer uses. `shared/` holds erro
 and limits, `errors/` the error and exit code contract; both are safe in every runtime.
 `types.ts` holds the command-line flag and `--json` envelope contracts.
 
+## Two distributions
+
+This one tree builds two npm packages; the layers above are shared, the entries are not.
+
+| Package | Directory | Entry | Ships |
+| --- | --- | --- | --- |
+| `deckops` | `packages/cli` | `cli.ts`, bundled whole | a `bin`; no `main`, `types` or `exports` |
+| `@deckops/sdk` | `packages/sdk` | `index.ts` (Node) and `browser/index.ts` | `.` and `./browser`; no `bin` |
+
+The CLI is the top layer of this tree and uses `node/` and `ops/` directly, well below the SDK's
+public surface, so it is bundled from source rather than built on the published SDK: neither
+package depends on the other, and they are released together at one version. The package
+directories hold a manifest and a README; `dist/` is built into them, and LICENSE, the notices,
+the changelog and (for the CLI) `skills/` are copied in only while a package is packed
+(`scripts/stage-package.mjs`). The repository root is private. `pnpm check:distributions`
+(`scripts/check-distributions.mjs`) enforces the shape of both packages and that each declares
+exactly the dependencies its built files import.
+
 ## Rules
 
 1. `cloud/` only knows HTTP and the task protocol — no filesystem, credential files or

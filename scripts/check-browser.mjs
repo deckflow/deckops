@@ -2,17 +2,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
+import { directoryOf } from './distributions.mjs';
 
 // Measured 39,239 bytes (minified + gzip) at 4.0.1 with render, extract and the route table
 // (3.0.0 was 34,049), plus 10 %. axios stays in the bundle; the probe engine never does.
 const GZIP_BUDGET = 43_163;
 
-// Bundle the *public package export*, not an internal source path. No aliases,
+// Bundle the *public package export*, not an internal source path: resolved from inside
+// packages/sdk, `@deckops/sdk/browser` goes through that package's own `exports`. No aliases,
 // externals, polyfills, Node types, or browser globals may hide a broken build.
 const result = await build({
   stdin: {
-    contents: 'export * from "@deckflow/deckops/browser";',
-    resolveDir: process.cwd(),
+    contents: 'export * from "@deckops/sdk/browser";',
+    resolveDir: directoryOf('sdk'),
     sourcefile: 'consumer.js',
   },
   bundle: true,
@@ -36,7 +38,7 @@ for (const name of ['resolveCredentials', 'probe', 'BrowserParsedDocument', 'ope
 const client = bundled.createClient({ apiBase: 'https://api.example.test/v1' });
 assert.deepEqual(Object.keys(client).sort(), ['convert', 'extract', 'files', 'render', 'tasks']);
 
-const declaration = await fs.readFile(new URL('../dist/browser/index.d.ts', import.meta.url), 'utf8');
+const declaration = await fs.readFile(new URL('../packages/sdk/dist/browser/index.d.ts', import.meta.url), 'utf8');
 assert.doesNotMatch(declaration, /(?:from\s*|import\s*\()['"](?:node:|@deckops\/sdk)/);
 assert.doesNotMatch(declaration, /\b(?:Buffer|NodeJS)\b/);
 const gzipBytes = gzipSync(code).byteLength;
