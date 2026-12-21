@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { manifestOf } from './distributions.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { manifestOf, root } from './distributions.mjs';
 import { needsPublish, validateTag } from './npm-release.mjs';
 
 const pkg = manifestOf('sdk');
@@ -26,4 +30,33 @@ test('a retry skips identical bytes and stops on mismatched artifacts', async ()
   const existing = () => Response.json({ name: pkg.name, version: pkg.version, dist: { integrity } });
   assert.equal(await needsPublish(pkg, integrity, existing), false);
   await assert.rejects(needsPublish(pkg, 'sha512-other', existing), /different bytes/);
+});
+
+test('CLI staging uses the root README and protects files it does not own', async (t) => {
+  // Exercise the actual helper in a disposable checkout without touching either real package.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deckops-stage-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const cli = path.join(dir, 'packages/cli');
+  fs.mkdirSync(cli, { recursive: true });
+  fs.mkdirSync(path.join(dir, 'scripts'));
+  const helper = path.join(dir, 'scripts/distributions.mjs');
+  fs.copyFileSync(path.join(root, 'scripts/distributions.mjs'), helper);
+  const { stage, unstage, DISTRIBUTIONS } = await import(pathToFileURL(helper).href);
+  for (const entry of DISTRIBUTIONS.cli.staged) fs.cpSync(path.join(root, entry), path.join(dir, entry), { recursive: true });
+
+  const readme = path.join(cli, 'README.md');
+  fs.writeFileSync(readme, 'local notes');
+  assert.throws(() => stage('cli'), /Refusing to overwrite/);
+  unstage('cli');
+  assert.equal(fs.readFileSync(readme, 'utf8'), 'local notes');
+  fs.unlinkSync(readme);
+
+  stage('cli');
+  assert.deepEqual(fs.readFileSync(readme), fs.readFileSync(path.join(dir, 'README.md')));
+  fs.writeFileSync(readme, 'changed during pack');
+  assert.throws(() => unstage('cli'), /Preserving local changes/);
+  assert.equal(fs.readFileSync(readme, 'utf8'), 'changed during pack');
+  fs.copyFileSync(path.join(dir, 'README.md'), readme);
+  unstage('cli');
+  assert.deepEqual(fs.readdirSync(cli), []);
 });

@@ -38,7 +38,7 @@
     "url": "git+https://github.com/deckflow/deckops.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/deckflow/deckops/tree/main/packages/cli#quick-start",
+  "homepage": "https://github.com/deckflow/deckops#quick-start",
   "bugs": {
     "url": "https://github.com/deckflow/deckops/issues"
   },

@@ -7,6 +7,8 @@ coverage/
 /packages/*/THIRD_PARTY_NOTICES
 /packages/*/CHANGELOG.md
 /packages/cli/skills/
+/packages/cli/README.md
+/packages/*/.deckops-staged.json
 /packages/*/*.tgz
 
 *.log

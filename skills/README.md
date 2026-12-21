@@ -19,7 +19,7 @@ npx skills add deckflow/deckops --skill deckops-convert-markdown
 
 ## Install
 
-Use a shell with Node.js 22.18 or later and [the CLI](https://github.com/deckflow/deckops/tree/main/packages/cli#quick-start). Keep optional dependencies enabled. The skill uses the CLI directly. It requires no MCP server.
+Use a shell with Node.js 22.18 or later and [the CLI](https://github.com/deckflow/deckops#quick-start). Keep optional dependencies enabled. The skill uses the CLI directly. It requires no MCP server.
 
 ```sh
 npx skills add deckflow/deckops --list

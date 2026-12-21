@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { builtinModules } from 'node:module';
 import path from 'node:path';
 import { build } from 'esbuild';
-import { DISTRIBUTIONS, directoryOf, manifestOf, readJson, root } from './distributions.mjs';
+import { DISTRIBUTIONS, directoryOf, manifestOf, readJson, readmeOf, root } from './distributions.mjs';
 
 /**
  * The shape of the two published packages. `deckops` is a pure CLI: a `bin` and no library entry
@@ -26,8 +26,9 @@ for (const key of Object.keys(DISTRIBUTIONS)) {
   assert.equal(manifest.license, workspace.license);
   assert.deepEqual(manifest.engines, workspace.engines, `${manifest.name} engines differ from the workspace`);
   assert.equal(manifest.repository?.directory, DISTRIBUTIONS[key].directory);
-  assert.ok(fs.existsSync(path.join(directoryOf(key), 'README.md')), `${manifest.name} has no README of its own`);
-  for (const entry of ['dist', 'README.md', ...DISTRIBUTIONS[key].staged]) {
+  assert.ok(fs.statSync(readmeOf(key)).isFile(), `Missing README source for ${manifest.name}`);
+  assert.equal(DISTRIBUTIONS[key].staged.includes('README.md'), key === 'cli');
+  for (const entry of new Set(['dist', 'README.md', ...DISTRIBUTIONS[key].staged])) {
     assert.ok(manifest.files.includes(entry), `${manifest.name} files must include ${entry}`);
   }
   for (const script of ['preinstall', 'install', 'postinstall', 'prepare']) {

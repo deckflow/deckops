@@ -2,8 +2,8 @@ import { DISTRIBUTIONS, stage, unstage } from './distributions.mjs';
 
 /**
  * `node scripts/stage-package.mjs <cli|sdk> [--clean]`: the prepack / postpack step of each
- * distribution. Staging copies LICENSE, the notices, the changelog (and, for the CLI, the agent
- * skill) into the package directory; --clean removes the copies again.
+ * distribution. Both receive the license, notices and changelog. Only the CLI receives
+ * the root README and skills. --clean removes only the unchanged generated copies.
  */
 const [key, flag] = process.argv.slice(2);
 if (!Object.hasOwn(DISTRIBUTIONS, key ?? '') || (flag !== undefined && flag !== '--clean')) {

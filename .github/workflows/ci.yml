@@ -34,7 +34,8 @@ jobs:
           node-version: 22.18.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check:package
+      - name: Check CLI and SDK archives against their README sources
+        run: pnpm check:package
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@v0
         with:

@@ -36,7 +36,7 @@ For a missing engine (`unsupported`), run `npm install --include=optional @decko
 | Node.js | `@deckops/sdk` | Node.js 22.18 or newer; paths as inputs, the shared credential chain, local `probe` |
 | Browser | `@deckops/sdk/browser` | browsers and SSR; one self-contained ESM file, no probe, no `apiKey` |
 
-Both SDK entries use ESM. For shell commands install the [CLI](https://github.com/deckflow/deckops/tree/main/packages/cli#quick-start) separately. Installing with `--omit=optional` disables the Node.js probe engine.
+Both SDK entries use ESM. For shell commands install the [CLI](https://github.com/deckflow/deckops#quick-start) separately. Installing with `--omit=optional` disables the Node.js probe engine.
 
 ## Node.js
 
@@ -107,7 +107,7 @@ Error codes, result shapes and the shared credential file are public contracts; 
 
 ## Guides and migration
 
-[CLI](https://github.com/deckflow/deckops/tree/main/packages/cli#quick-start) · [TypeScript SDK](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start) · [Agent skills](https://github.com/deckflow/deckops/tree/main/skills) · [Changelog](https://github.com/deckflow/deckops/blob/main/CHANGELOG.md) · [Issues](https://github.com/deckflow/deckops/issues)
+[CLI](https://github.com/deckflow/deckops#quick-start) · [TypeScript SDK](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start) · [Agent skills](https://github.com/deckflow/deckops/tree/main/skills) · [Changelog](https://github.com/deckflow/deckops/blob/main/CHANGELOG.md) · [Issues](https://github.com/deckflow/deckops/issues)
 
 Version 5 split the former combined package into the `deckops` command and the `@deckops/sdk` library. The old local `parse` command was removed in v4. Both `extract` and `convert` use the cloud.
 

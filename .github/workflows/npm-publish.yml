@@ -31,7 +31,7 @@ jobs:
           version: 9.15.0
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm check
-      - name: Build and test the release tarballs
+      - name: Test the release archives and verify both README sources
         env:
           DECKOPS_RELEASE_DIR: ${{ runner.temp }}/tarballs
         run: pnpm check:package

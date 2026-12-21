@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { DISTRIBUTIONS, directoryOf, manifestOf, root, stage, unstage } from './distributions.mjs';
+import { DISTRIBUTIONS, directoryOf, manifestOf, readmeOf, root, stage, unstage } from './distributions.mjs';
 
 /**
  * Release budget for the two tarballs, packed and installed the way a user gets them.
@@ -22,13 +22,18 @@ const tarballs = [];
 const pack = (key) => {
   stage(key);
   try {
-    const item = JSON.parse(execFileSync('npm', ['pack', '--json', '--ignore-scripts'], { cwd: directoryOf(key), encoding: 'utf8' }))[0];
+    const item = JSON.parse(execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', workspace], { cwd: directoryOf(key), encoding: 'utf8' }))[0];
     if (!item?.filename) throw new Error('npm pack returned no tarball.');
-    tarballs.push(path.join(directoryOf(key), item.filename));
+    const archive = path.join(workspace, item.filename);
+    tarballs.push(archive);
+    const packedReadme = execFileSync('tar', ['-xOzf', archive, 'package/README.md']);
+    if (!packedReadme.equals(fs.readFileSync(readmeOf(key)))) throw new Error(`${item.name} README differs from ${readmeOf(key)}.`);
+    console.log(`${item.name} README matches ${path.relative(root, readmeOf(key))} byte for byte.`);
     if (item.version !== manifestOf(key).version) throw new Error(`Packed the wrong version of ${item.name}.`);
     if (item.name !== DISTRIBUTIONS[key].name) throw new Error(`Packed ${item.name}; expected ${DISTRIBUTIONS[key].name}.`);
     if (item.size > MiB) throw new Error(`${item.name} tarball is ${(item.size / MiB).toFixed(2)} MiB; limit is 1 MiB.`);
     const files = item.files.map((file) => file.path);
+    if (files.includes('.deckops-staged.json')) throw new Error('Staging receipt must stay out of the package.');
     for (const expected of ['package.json', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES', 'CHANGELOG.md']) {
       if (!files.includes(expected)) throw new Error(`${item.name} tarball is missing ${expected}.`);
     }
@@ -152,7 +157,6 @@ try {
     }
   }
 } finally {
-  for (const tarball of tarballs) fs.rmSync(tarball, { force: true });
   fs.rmSync(workspace, { recursive: true, force: true });
 }
 
