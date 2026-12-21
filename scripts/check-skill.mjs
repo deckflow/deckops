@@ -18,6 +18,14 @@ const expected = [
 
 const catalog = path.join(root, 'skills/README.md');
 const catalogText = fs.readFileSync(catalog, 'utf8');
+const exportTask = 'deckops-convert-markdown';
+const taskFile = fs.readFileSync(path.join(root, 'skills', exportTask, 'SKILL.md'), 'utf8');
+if (
+  !catalogText.includes(`](${exportTask}/SKILL.md)`) ||
+  !taskFile.replaceAll('\r\n', '\n').startsWith(`---\nname: ${exportTask}\ndescription:`)
+) {
+  throw new Error('Check the Markdown task name, description and catalog link');
+}
 if (!catalogText.includes('](deckops/SKILL.md)') || !catalogText.includes('--skill deckops')) {
   throw new Error('The skill catalog needs a DeckOps entry and an install command.');
 }

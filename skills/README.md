@@ -9,6 +9,14 @@ Use the [DeckOps skill](deckops/SKILL.md) when an agent must choose an output fo
 | [Prepare Markdown with images](deckops/references/recipes.md#one-markdown-file-with-its-images) | `convert` | Cloud | Text, relative links and the accompanying assets directory |
 | [Inspect slide layouts or export video](deckops/references/recipes.md#slides-as-images-or-a-deck-as-video) | `render` | Cloud | Requested pages, output paths and any quality warnings |
 
+## Export Markdown with its assets
+
+For this specific task, install [deckops-convert-markdown](deckops-convert-markdown/SKILL.md) from GitHub. It checks upload authorization, validates the downloaded image references and covers recovery after a timeout. The CLI bundles the general `deckops` skill.
+
+```sh
+npx skills add deckflow/deckops --skill deckops-convert-markdown
+```
+
 ## Install
 
 Use a shell with Node.js 22.18 or later and [the CLI](https://github.com/deckflow/deckops/tree/main/packages/cli#quick-start). Keep optional dependencies enabled. The skill uses the CLI directly. It requires no MCP server.
