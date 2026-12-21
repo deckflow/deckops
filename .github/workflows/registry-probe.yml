@@ -1,0 +1,31 @@
+name: Check public DeckOps packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Public npm version (latest or an exact version such as 5.0.1)'
+        required: true
+        default: latest
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+      - name: Probe the same local PDF with the public CLI and Node.js SDK
+        env:
+          VERSION: ${{ inputs.version || 'latest' }}
+        run: |
+          node scripts/generate-fixtures.mjs
+          node scripts/check-registry-probe.mjs "$VERSION"

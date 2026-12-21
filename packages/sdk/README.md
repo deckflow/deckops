@@ -1,23 +1,42 @@
 # @deckops/sdk
 
-> The DeckOps TypeScript SDK for Node.js and browsers: probe, render, extract and convert PDF, PPTX, DOCX, Keynote and web pages.
+Use the DeckOps TypeScript SDK to render pages, extract JSON or images, and convert documents to Markdown in Node.js or a browser. The Node.js entry also checks local files with [DeckProbe](https://github.com/deckflow/deckprobe).
 
-DeckOps has four atomic capabilities. **Probe** runs locally and free with the open-source [DeckProbe](https://github.com/deckflow/deckprobe) engine and never uploads; it is in the Node.js entry only. **Render**, **Extract** and **Convert** run in DeckOps Cloud: the client uploads the source once, waits for the task and returns the result with signed URLs. **Those three upload the document to DeckFlow's cloud.**
+## Quick start
 
-The cloud parses a document once and reuses that parse for 7 days: converting and then extracting the same file in the same space is one parse and one charge, from any machine.
+Use Node.js 22.18 or newer with optional dependencies enabled. Upgrade from 5.0.0 to restore the local probe engine.
 
-## Install
-
-```bash
-npm install @deckops/sdk
+```sh
+npm install @deckops/sdk@^5.0.1
 ```
+
+Save this example as `count.mjs` and run `node count.mjs report.pdf` with a readable PDF. A one-page file prints `1`. No network request, credentials or file writes are needed for this check.
+
+```js
+import { probe, isDeckOpsError } from '@deckops/sdk';
+
+try {
+  const report = await probe(process.argv[2], { targets: ['page_count'] });
+  const count = report.results['pdf.page_count'];
+  if (count?.status !== 'resolved') throw new Error('Page count could not be resolved');
+  console.log(count.value);
+} catch (error) {
+  if (!isDeckOpsError(error)) throw error;
+  console.error(error.code, error.message, error.hint);
+  process.exitCode = 1;
+}
+```
+
+For a missing engine (`unsupported`), run `npm install --include=optional @deckops/sdk@^5.0.1`. Check [error codes](#errors) for other failures.
+
+**Cloud calls** send the document or URL to DeckOps Cloud and may consume credits. Confirm upload permission and workspace before calling `render`, `extract` or `convert`. Use `DECKOPS_API_KEY` only in a trusted server environment. Keep signed URLs private.
 
 | Entry | Import | Runs in |
 | --- | --- | --- |
 | Node.js | `@deckops/sdk` | Node.js 22.18 or newer; paths as inputs, the shared credential chain, local `probe` |
 | Browser | `@deckops/sdk/browser` | browsers and SSR; one self-contained ESM file, no probe, no `apiKey` |
 
-The package is ESM only and has no command. The `deckops` command line is its own package: `npx deckops`. `deckprobe` is an optional dependency of the Node.js entry: installing with `--omit=optional` keeps everything except `probe`, which then rejects with `unsupported`.
+Both SDK entries use ESM. For shell commands install the [CLI](https://github.com/deckflow/deckops/tree/main/packages/cli#quick-start) separately. Installing with `--omit=optional` disables the Node.js probe engine.
 
 ## Node.js
 
@@ -86,19 +105,13 @@ Every failure is a `DeckOpsError` with one of these codes; `EXIT_CODES` maps eac
 
 Error codes, result shapes and the shared credential file are public contracts; changing any of them is a breaking change recorded in `CHANGELOG.md`.
 
-## Other interfaces
+## Guides and migration
 
-| Interface | Installation |
-| --- | --- |
-| CLI | `npx deckops` |
-| TypeScript SDK (this package) | `npm install @deckops/sdk` |
-| Agent Skills | `npx skills add deckflow/deckops` |
+[CLI](https://github.com/deckflow/deckops/tree/main/packages/cli#quick-start) · [TypeScript SDK](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start) · [Agent skills](https://github.com/deckflow/deckops/tree/main/skills) · [Changelog](https://github.com/deckflow/deckops/blob/main/CHANGELOG.md) · [Issues](https://github.com/deckflow/deckops/issues)
 
-Source, issues and the changelog are at [github.com/deckflow/deckops](https://github.com/deckflow/deckops).
+Version 5 split the former combined package into the `deckops` command and the `@deckops/sdk` library. The old local `parse` command was removed in v4. Both `extract` and `convert` use the cloud.
 
-## Versions
-
-5.0.0 is the first release of this SDK under the name `@deckops/sdk`; 1.x–4.x were published as `@deckflow/deckops`, which is no longer on npm. The API is that of 4.0.1: replace `@deckflow/deckops` with `@deckops/sdk` and `@deckflow/deckops/browser` with `@deckops/sdk/browser`. `@deckops/sdk` 0.x on npm is an earlier, unrelated DeckFlow tools SDK, since renamed `@deckflow/decktools-sdk`.
+Use `@deckops/sdk/browser` for browser builds. The 0.x series of `@deckops/sdk` belonged to the earlier DeckFlow tools SDK.
 
 ## License
 

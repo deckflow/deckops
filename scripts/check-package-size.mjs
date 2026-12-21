@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { DISTRIBUTIONS, directoryOf, root, stage, unstage } from './distributions.mjs';
+import { DISTRIBUTIONS, directoryOf, manifestOf, root, stage, unstage } from './distributions.mjs';
 
 /**
  * Release budget for the two tarballs, packed and installed the way a user gets them.
@@ -25,6 +25,7 @@ const pack = (key) => {
     const item = JSON.parse(execFileSync('npm', ['pack', '--json', '--ignore-scripts'], { cwd: directoryOf(key), encoding: 'utf8' }))[0];
     if (!item?.filename) throw new Error('npm pack returned no tarball.');
     tarballs.push(path.join(directoryOf(key), item.filename));
+    if (item.version !== manifestOf(key).version) throw new Error(`Packed the wrong version of ${item.name}.`);
     if (item.name !== DISTRIBUTIONS[key].name) throw new Error(`Packed ${item.name}; expected ${DISTRIBUTIONS[key].name}.`);
     if (item.size > MiB) throw new Error(`${item.name} tarball is ${(item.size / MiB).toFixed(2)} MiB; limit is 1 MiB.`);
     const files = item.files.map((file) => file.path);
@@ -66,7 +67,14 @@ try {
     throw new Error(`Without optional dependencies, probe must fail as unsupported:\n${missing.stdout}${missing.stderr}`);
   }
 
+  if (!JSON.parse(missing.stdout).error?.hint?.includes(`npm install deckprobe@${manifestOf('cli').optionalDependencies.deckprobe}`)) {
+    throw new Error('Missing probe engine hint must point to the declared package and version.');
+  }
   const full = install('default', ['--omit=dev']);
+  execFileSync(full.cli, ['--help'], { encoding: 'utf8' });
+  if (execFileSync(full.cli, ['--version'], { encoding: 'utf8' }).trim() !== item.version) {
+    throw new Error('The installed CLI version differs from the tarball.');
+  }
   const report = JSON.parse(execFileSync(full.cli, ['probe', path.join(root, 'tests/generated/test.pdf'), '--targets', 'page_count', '--json'], { encoding: 'utf8' }));
   if (report.schema_version !== 2 || report.status !== 'ok' || report.results['pdf.page_count']?.value !== 1) {
     throw new Error(`probe failed in the default install:\n${JSON.stringify(report)}`);
@@ -124,12 +132,25 @@ try {
   for (const declaration of ['dist/index.d.ts', 'dist/browser/index.d.ts']) {
     if (!fs.existsSync(path.join(leanModules, '@deckops/sdk', declaration))) throw new Error(`Installed @deckops/sdk is missing ${declaration}.`);
   }
-  const probed = JSON.parse(importIn(sdkInstall('sdk-default', ['--omit=dev']), `
+  const sdkDefault = sdkInstall('sdk-default', ['--omit=dev']);
+  const quickStart = fs.readFileSync(path.join(sdkDefault, 'node_modules/@deckops/sdk/README.md'), 'utf8').split('```js\n')[1]?.split('```')[0];
+  if (!quickStart) throw new Error('Missing SDK quick start.');
+  fs.writeFileSync(path.join(sdkDefault, 'count.mjs'), quickStart);
+  const count = execFileSync(process.execPath, ['count.mjs', path.join(root, 'tests/generated/test.pdf')], { cwd: sdkDefault, encoding: 'utf8' });
+  if (count.trim() !== '1') throw new Error(`SDK quick start returned ${count}.`);
+  const probed = JSON.parse(importIn(sdkDefault, `
     const { probe } = await import('@deckops/sdk');
     console.log(JSON.stringify(await probe(${JSON.stringify(path.join(root, 'tests/generated/test.pdf'))}, { targets: ['page_count'] })));`));
   if (probed.status !== 'ok' || probed.results['pdf.page_count']?.value !== 1) throw new Error(`SDK probe failed in the default install:\n${JSON.stringify(probed)}`);
   process.stdout.write(`@deckops/sdk: tarball ${(sdk.size / 1024).toFixed(0)} KiB; production install ${(sizeOf(leanModules) / MiB).toFixed(2)} MiB (--omit=optional); ` +
     'Node and browser entries import, probe works with the engine\n');
+  // Release jobs must publish the same bytes that passed the isolated installation tests.
+  if (process.env.DECKOPS_RELEASE_DIR) {
+    fs.mkdirSync(process.env.DECKOPS_RELEASE_DIR, { recursive: true });
+    for (const tarball of tarballs) {
+      fs.copyFileSync(tarball, path.join(process.env.DECKOPS_RELEASE_DIR, path.basename(tarball)));
+    }
+  }
 } finally {
   for (const tarball of tarballs) fs.rmSync(tarball, { force: true });
   fs.rmSync(workspace, { recursive: true, force: true });

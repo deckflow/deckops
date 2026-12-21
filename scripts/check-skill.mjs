@@ -16,6 +16,20 @@ const expected = [
   'references/recipes.md',
 ];
 
+const catalog = path.join(root, 'skills/README.md');
+const catalogText = fs.readFileSync(catalog, 'utf8');
+if (!catalogText.includes('](deckops/SKILL.md)') || !catalogText.includes('--skill deckops')) {
+  throw new Error('The skill catalog needs a DeckOps entry and an install command.');
+}
+for (const file of [catalog, ...expected.filter((name) => name.endsWith('.md')).map((name) => path.join(skill, name))]) {
+  for (const [, url] of fs.readFileSync(file, 'utf8').matchAll(/\]\(([^)]+)\)/g)) {
+    const target = url.split('#')[0];
+    if (target && !/^https?:/.test(target) && !fs.existsSync(path.resolve(path.dirname(file), target))) {
+      throw new Error(`Missing resource in ${file}: ${target}`);
+    }
+  }
+}
+
 const found = filesUnder(skill);
 if (JSON.stringify(found) !== JSON.stringify(expected)) {
   throw new Error(`DeckOps skill resources differ from the expected public surface:\n${found.join('\n')}`);
@@ -39,7 +53,12 @@ for (const forbidden of ['/Volumes/workspace/', '/Users/fei/', 'TODO', 'PLACEHOL
   if (combined.includes(forbidden)) throw new Error(`Skill resources contain a development-only value: ${forbidden}`);
 }
 
-if (!combined.includes(`npx -y deckops@${pkg.version}`)) throw new Error('Skill npx examples and package version have drifted.');
+// A checkout can be ahead of npm. Keep the fallback pinned to a verified public CLI.
+const published = frontmatter.match(/^  npm-cli-version: "(\d+\.\d+\.\d+)"$/m)?.[1];
+const examples = [...combined.matchAll(/npx -y deckops@([^\s`]+)/g)];
+if (!published || !examples.length || examples.some((match) => match[1] !== published)) {
+  throw new Error('Skill npx examples must match npm-cli-version.');
+}
 if (/@deckflow\/deckops|@deckops\/sdk/.test(combined)) throw new Error('The skill runs the deckops CLI; it must not name the former package or the SDK.');
 if (!pkg.files?.includes('skills')) throw new Error('packages/cli/package.json files must include skills.');
 const license = fs.readFileSync(path.join(skill, 'LICENSE'), 'utf8');

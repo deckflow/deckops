@@ -1,0 +1,92 @@
+name: Publish DeckOps to npm
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deckops-npm-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          check-latest: true
+          package-manager-cache: false
+      - name: Verify release tag, package identities and npm version
+        run: node scripts/npm-release.mjs "$GITHUB_REF_NAME"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm check
+      - name: Build and test the release tarballs
+        env:
+          DECKOPS_RELEASE_DIR: ${{ runner.temp }}/tarballs
+        run: pnpm check:package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deckops-npm
+          path: ${{ runner.temp }}/tarballs/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          check-latest: true
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: deckops-npm
+          path: ${{ runner.temp }}/tarballs
+      - name: Publish missing packages with npm Trusted Publishing, SDK first
+        run: |
+          set -euo pipefail
+          node scripts/npm-release.mjs "$GITHUB_REF_NAME" "$RUNNER_TEMP/tarballs" > "$RUNNER_TEMP/plan"
+          while IFS= read -r tarball; do
+            npm publish "$tarball" --registry=https://registry.npmjs.org/ --access public --provenance --ignore-scripts
+          done < "$RUNNER_TEMP/plan"
+
+  verify-public:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+      - name: Check both public packages with one local PDF
+        run: |
+          node scripts/generate-fixtures.mjs
+          for delay in 0 15 45; do
+            sleep "$delay"
+            if node scripts/check-registry-probe.mjs "${GITHUB_REF_NAME#v}"; then exit 0; fi
+          done
+          exit 1

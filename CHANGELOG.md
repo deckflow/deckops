@@ -1,11 +1,19 @@
 # Changelog
 
-## Unreleased
+## 5.0.2 — Unreleased
 
-- The optional probe engine moves from `@deckflow/deckprobe@2.7.0` to `deckprobe@2.8.0`, its new
-  npm name; it stays an optional dependency of both packages. 2.8.0 no longer counts the slide
-  references in PowerPoint section lists, which doubled `slide_count` for sectioned decks.
-  `deckops` 5.0.0 and `@deckops/sdk` 5.0.0 on npm still use `@deckflow/deckprobe@2.7.0`.
+- Clarified local probing, cloud uploads and result checks in the CLI and SDK guides.
+- Added a task index for the DeckOps skill and updated its recovery instructions.
+- Check both published packages against the same local PDF after release.
+
+## 5.0.1 — 2026-12-21
+
+- Restored local probing in default installs of both `deckops` and `@deckops/sdk`.
+  Version 5.0.0 requested the unavailable optional package `@deckflow/deckprobe@2.7.0`.
+  npm could skip it silently, leaving `probe` to fail with `unsupported`. Both packages
+  now use `deckprobe@2.9.0`. Upgrade the CLI or SDK and keep optional dependencies enabled.
+- Fixed double-counted slides in PowerPoint decks with sections through the DeckProbe update.
+- Updated the quick start and the agent skill to use the fixed CLI.
 
 ## 5.0.0 — 2026-12-16 — Two packages: `deckops` and `@deckops/sdk`
 

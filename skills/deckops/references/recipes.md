@@ -2,7 +2,7 @@
 
 Commands below assume `deckops` is installed and, for the cloud verbs, logged in and that the
 user agreed to upload the document. With the npx fallback, replace the first word with
-`npx -y deckops@5.0.0`.
+`npx -y deckops@5.0.1`.
 
 Choose output paths inside a task-specific work directory. File names are examples.
 
@@ -34,12 +34,12 @@ Several documents can be converted into the same directory.
 ## Structured content for analysis
 
 ```bash
-deckops extract "report.pdf" --to json -o "work/report.json" --json
+deckops extract "report.pdf" --to json -o "work/structure.json" --json
 deckops convert "report.pdf" -o "work/report.md" --json
 ```
 
-The second command reuses the cloud parse of the first (`reusedParse: true`): no second parse
-charge. Keep `schemaVersion` with any conclusion drawn from the JSON.
+Only run both when both outputs are needed. Keep their asset directories separate, check
+`reusedParse` in each result and record the JSON `schemaVersion`.
 
 ## Only the images
 

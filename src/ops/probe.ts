@@ -74,7 +74,7 @@ async function loadEngine(): Promise<Engine> {
     return await import('deckprobe') as unknown as Engine;
   } catch (cause) {
     throw DeckOpsError.unsupported('deckops probe needs the optional package deckprobe, which is not installed.', {
-      hint: 'Install DeckOps without --omit=optional, or add it next to DeckOps: npm install deckprobe@2.8.0',
+      hint: 'Reinstall DeckOps with --include=optional or run npm install deckprobe@2.9.0 in the same project.',
       cause,
     });
   }

@@ -1,7 +1,7 @@
 {
   "name": "deckops",
-  "version": "5.0.0",
-  "description": "The DeckOps command line: probe documents locally, and render, extract and convert PDF, PPTX, DOCX, Keynote and URLs to images, video, structured JSON and Markdown through DeckOps Cloud.",
+  "version": "5.0.2",
+  "description": "Probe documents locally with the CLI, or use DeckOps Cloud to render pages, extract JSON and images, and convert files to Markdown.",
   "type": "module",
   "bin": {
     "deckops": "dist/cli.js"
@@ -19,18 +19,18 @@
     "postpack": "node ../../scripts/stage-package.mjs cli --clean"
   },
   "keywords": [
-    "cli",
     "deckops",
     "deckflow",
+    "cli",
+    "document-probe",
+    "markdown",
+    "extraction",
+    "cloud",
     "pdf",
     "pptx",
     "docx",
-    "keynote",
-    "markdown",
-    "probe",
-    "render",
-    "extract",
-    "convert"
+    "document-conversion",
+    "render"
   ],
   "license": "Apache-2.0",
   "repository": {
@@ -38,7 +38,7 @@
     "url": "git+https://github.com/deckflow/deckops.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/deckflow/deckops#readme",
+  "homepage": "https://github.com/deckflow/deckops/tree/main/packages/cli#quick-start",
   "bugs": {
     "url": "https://github.com/deckflow/deckops/issues"
   },
@@ -51,7 +51,7 @@
     "p-limit": "^5.0.0"
   },
   "optionalDependencies": {
-    "deckprobe": "2.8.0"
+    "deckprobe": "2.9.0"
   },
   "engines": {
     "node": ">=22.18.0"

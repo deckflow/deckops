@@ -1,7 +1,7 @@
 {
   "name": "@deckops/sdk",
-  "version": "5.0.0",
-  "description": "The DeckOps TypeScript SDK for Node.js and browsers: probe documents locally, and render, extract and convert PDF, PPTX, DOCX, Keynote and URLs through DeckOps Cloud.",
+  "version": "5.0.2",
+  "description": "Use TypeScript to render, extract and convert documents with DeckOps Cloud. The Node.js entry also supports local document checks.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -29,18 +29,18 @@
     "postpack": "node ../../scripts/stage-package.mjs sdk --clean"
   },
   "keywords": [
-    "sdk",
     "deckops",
     "deckflow",
+    "sdk",
+    "typescript",
+    "nodejs",
+    "browser",
+    "document-probe",
     "pdf",
     "pptx",
     "docx",
-    "keynote",
-    "markdown",
-    "probe",
-    "render",
-    "extract",
-    "convert"
+    "document-conversion",
+    "render"
   ],
   "license": "Apache-2.0",
   "repository": {
@@ -48,7 +48,7 @@
     "url": "git+https://github.com/deckflow/deckops.git",
     "directory": "packages/sdk"
   },
-  "homepage": "https://github.com/deckflow/deckops#readme",
+  "homepage": "https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start",
   "bugs": {
     "url": "https://github.com/deckflow/deckops/issues"
   },
@@ -58,7 +58,7 @@
     "p-limit": "^5.0.0"
   },
   "optionalDependencies": {
-    "deckprobe": "2.8.0"
+    "deckprobe": "2.9.0"
   },
   "engines": {
     "node": ">=22.18.0"

@@ -1,6 +1,6 @@
 {
   "name": "deckops-workspace",
-  "version": "5.0.0",
+  "version": "5.0.2",
   "private": true,
   "description": "Source of the two DeckOps distributions: the `deckops` CLI (packages/cli) and the `@deckops/sdk` TypeScript SDK (packages/sdk).",
   "type": "module",
@@ -19,7 +19,7 @@
     "typecheck:browser-consumer": "tsc -p tsconfig.browser-consumer.json --noEmit",
     "check:skill": "node scripts/check-skill.mjs",
     "check:browser": "pnpm typecheck:browser && pnpm test:browser && pnpm build:browser && pnpm typecheck:browser-consumer && node scripts/check-browser.mjs",
-    "check": "pnpm check:skill && pnpm typecheck && pnpm typecheck:browser && pnpm test && pnpm build && pnpm typecheck:browser-consumer && node scripts/check-browser.mjs && pnpm check:boundaries && pnpm check:distributions && pnpm check:read",
+    "check": "node --test scripts/npm-release.test.mjs && pnpm check:skill && pnpm typecheck && pnpm typecheck:browser && pnpm test && pnpm build && pnpm typecheck:browser-consumer && node scripts/check-browser.mjs && pnpm check:boundaries && pnpm check:distributions && pnpm check:read",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:distributions": "node scripts/check-distributions.mjs",
     "check:package": "node scripts/generate-fixtures.mjs && pnpm build && node scripts/check-package-size.mjs",
@@ -59,6 +59,6 @@
   },
   "packageManager": "pnpm@9.15.0",
   "optionalDependencies": {
-    "deckprobe": "2.8.0"
+    "deckprobe": "2.9.0"
   }
 }

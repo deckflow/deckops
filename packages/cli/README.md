@@ -1,33 +1,30 @@
 # deckops
 
-> The DeckOps command line: probe, render, extract and convert PDF, PPTX, DOCX, Keynote and web pages.
+Check document metadata locally from a shell. Use DeckOps Cloud to convert supported documents and URLs to Markdown, extract JSON and images, or render pages and slides.
 
-DeckOps has four atomic capabilities. **Probe** runs locally and free with the open-source [DeckProbe](https://github.com/deckflow/deckprobe) engine and never uploads. **Render**, **Extract** and **Convert** run in DeckOps Cloud: the client uploads the source once, waits for the task and fetches the result. **Those three upload the document to DeckFlow's cloud.**
+## Quick start
 
-```bash
-deckops probe deck.pptx                     # local metadata and detection report; no login, no network
-deckops render deck.pptx --to image         # slide images  deck/001.png …
-deckops extract report.pdf --to json        # the structured document  report.json + report.assets/
-deckops convert report.pdf -o report.md     # Markdown + report.assets/
-deckops report.pdf                          # Markdown on stdout (= convert -o -)
+Use Node.js 22.18 or newer. Give the CLI a readable PDF in place of `report.pdf`.
+
+```sh
+npm install -g deckops@^5.0.1
+deckops --version
+deckops --help
+deckops formats --json
+deckops probe report.pdf --targets page_count --json
 ```
 
-The cloud parses a document once and reuses that parse for 7 days: converting and then extracting the same file in the same space is one parse and one charge, from any machine.
+The formats command prints the supported routes. The probe reads the file locally, writes a JSON report to stdout and needs no credentials or network access. Check `results["pdf.page_count"].status` for `resolved` and read its `value`. For a one-page PDF, expect `1`. A [one-page sample generator](https://github.com/deckflow/deckops/blob/main/scripts/generate-fixtures.mjs) is included in the repository.
 
-## Install
+If a supported PDF returns `unsupported` (exit 3) because the engine is missing, reinstall with `npm install -g --include=optional deckops@^5.0.1`. Version 5.0.0 referenced a retired optional dependency. Never use a cloud command as an automatic fallback.
 
-```bash
-npx deckops report.pdf        # run without installing
-npm install -g deckops        # or install the `deckops` command
-```
+## Cloud operations
 
-Node.js 22.18 or newer. `deckprobe` is an optional dependency: installing with `--omit=optional` keeps every verb except `probe`, which then reports `unsupported` with the install command.
-
-`deckops` is a command, not a library: the package has a `bin` and no `exports`, so it cannot be imported. To call DeckOps from code, install [`@deckops/sdk`](https://www.npmjs.com/package/@deckops/sdk) (Node.js and browsers).
+**Render, extract and convert send the document or URL to DeckOps Cloud.** The shorthand `deckops FILE` also uploads the file. Get permission to upload and check the workspace before starting a job. Each job can use quota or credits. For programmatic access see [the TypeScript SDK](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start).
 
 ## Log in
 
-Render, extract and convert need an identity; probe never does. Log in once:
+For authenticated cloud jobs, log in once and check the active account before uploading.
 
 ```bash
 deckops auth login
@@ -85,7 +82,7 @@ Without `-o`, `convert SOURCE` writes `<stem>.md` and `extract SOURCE --to json`
 
 ## Coding agents
 
-DeckOps ships an Agent Skill that teaches coding agents to combine the verbs — probe first, then extract, convert or render — and that only probe stays on the machine.
+Use the [DeckOps skill](https://github.com/deckflow/deckops/blob/main/skills/deckops/SKILL.md) to choose an operation, check the result and recover from interruptions. Preview the target directories before installing.
 
 ```bash
 deckops install --skills                    # into agent directories found in the project
@@ -95,7 +92,7 @@ deckops install --skills --dry-run --json
 
 Upgrades protect managed files that were edited after installation; `--force` replaces them.
 
-The same skill installs without the CLI through `npx skills add deckflow/deckops`.
+To install the GitHub copy instead, run `npx skills add deckflow/deckops --skill deckops`.
 
 ## `--json` and errors
 
@@ -132,22 +129,13 @@ The same skill installs without the CLI through `npx skills add deckflow/deckops
 
 The `--json` envelopes, error and exit codes, files on disk and the shared credential file are public contracts; changing any of them is a breaking change recorded in `CHANGELOG.md`.
 
-## Other interfaces
+## Guides and migration
 
-| Interface | Installation |
-| --- | --- |
-| CLI (this package) | `npx deckops` |
-| TypeScript SDK | `npm install @deckops/sdk` |
-| Agent Skills | `npx skills add deckflow/deckops` |
+[CLI](https://github.com/deckflow/deckops/tree/main/packages/cli#quick-start) · [TypeScript SDK](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start) · [Agent skills](https://github.com/deckflow/deckops/tree/main/skills) · [Changelog](https://github.com/deckflow/deckops/blob/main/CHANGELOG.md) · [Issues](https://github.com/deckflow/deckops/issues)
 
-Source, issues and the changelog are at [github.com/deckflow/deckops](https://github.com/deckflow/deckops).
+Version 5 split the former combined package into the `deckops` command and the `@deckops/sdk` library. The old local `parse` command was removed in v4. Both `extract` and `convert` use the cloud.
 
-## Versions
-
-5.0.0 is the first release of this CLI under the name `deckops`; 1.x–4.x were published as `@deckflow/deckops`, which also carried the SDK and is no longer on npm. The command, its flags, the `--json` envelopes and the exit codes are those of 4.0.1, and it reads the same `~/.deckflow` credentials and configuration.
-
-- **From `@deckflow/deckops` installed globally:** both packages install a `deckops` command, so remove the old one first: `npm uninstall -g @deckflow/deckops && npm install -g deckops`. `npx -y @deckflow/deckops` becomes `npx deckops`.
-- **From `deckops` 0.x:** that was the DeckFlow tools CLI, which continues as [`decktools`](https://www.npmjs.com/package/decktools) (`npm install -g decktools`, command `decktools`). Its versions stay installable, and a lockfile that pins one keeps working.
+Remove any older global installation that supplies the same command before installing the new CLI. The 0.x tools CLI continues as [decktools](https://www.npmjs.com/package/decktools).
 
 ## License
 
