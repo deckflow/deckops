@@ -9,7 +9,7 @@ Use the DeckOps CLI to check a document locally, convert it to Markdown, extract
 | Find tables, elements or embedded images | `extract` | Structured JSON or assets | Cloud |
 | Review page layouts or export a presentation | `render` | Images or a PowerPoint video | Cloud |
 
-For standalone file inspection use [DeckProbe](https://github.com/deckflow/deckprobe). For local editing use [DeckUse](https://github.com/deckflow/deckuse), for local previews see [DeckRender](https://github.com/deckflow/deckrender), and for DeckBase files and workspaces use [DeckFlow](https://github.com/deckflow/deckflow).
+For local work, use [DeckProbe](https://github.com/deckflow/deckprobe) to inspect a file, [DeckUse](https://github.com/deckflow/deckuse) to edit it, or [DeckRender](https://github.com/deckflow/deckrender) with `--engine local` to preview a supported format. Manage cloud workspaces and files with [DeckFlow](https://github.com/deckflow/deckflow).
 
 **Data and cost**
 
@@ -178,7 +178,11 @@ Changes to JSON envelopes, error and exit codes, files on disk or the shared cre
 
 Version 5 split the former combined package into the `deckops` command and the `@deckops/sdk` library. The old local `parse` command was removed in v4. Both `extract` and `convert` use the cloud.
 
-Remove any older global installation that supplies the same command before installing the new CLI. The 0.x tools CLI continues as [decktools](https://www.npmjs.com/package/decktools).
+Remove any older global installation that supplies the same command before installing the new CLI. Follow the [quick start](https://github.com/deckflow/deckops#quick-start) to verify the installation.
+
+## Roadmap
+
+`modify` and `export` are reserved commands. Both return `not_implemented` with exit code 7. See [commands and formats](https://github.com/deckflow/deckops#commands-and-formats) for supported operations. For editable Office documents, use [DeckUse](https://github.com/deckflow/deckuse#agent-quick-start).
 
 ## License
 

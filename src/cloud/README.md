@@ -4,8 +4,8 @@ These are ordinary private source modules, not an embedded SDK package. Node and
 the browser share them through the isomorphic client in `src/client/`; the runtime
 differences (auth UUID storage, file reads, fetch streams) are injected as a
 `DeckRuntime` from `src/node/runtime.ts` or `browser.ts`. This directory never
-imports `node:*`. There is no source synchronization, sibling checkout, shared
-client package or dependency on either the legacy tool SDK or DeckTools.
+imports `node:*`. This product maintains its cloud client here. Building it requires
+no sibling checkout, source synchronization or external SDK.
 
 ## Provenance and migration baseline (2026-09-05)
 
