@@ -1,10 +1,10 @@
 # Changelog
 
-## 5.0.2 — Unreleased
+## 5.0.2 — 2026-12-21
 
-- Clarified local probing, cloud uploads and result checks in the CLI and SDK guides.
-- Added a task index for the DeckOps skill and updated its recovery instructions.
-- Check both published packages against the same local PDF after release.
+- Updated the shared CLI and repository README and the separate SDK guide with local probe examples, cloud upload requirements and result checks.
+- Added the `deckops-convert-markdown` skill to verify Markdown output and linked assets, plus a task index and recovery instructions.
+- Added release checks that install both packages and verify their page counts against the same local PDF.
 
 ## 5.0.1 — 2026-12-21
 
