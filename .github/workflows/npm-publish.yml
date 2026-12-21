@@ -85,7 +85,8 @@ jobs:
       - name: Check both public packages with one local PDF
         run: |
           node scripts/generate-fixtures.mjs
-          for delay in 0 15 45; do
+          # Wait for both versions to reach the registry without republishing.
+          for delay in 0 15 30 45 60 90; do
             sleep "$delay"
             if node scripts/check-registry-probe.mjs "${GITHUB_REF_NAME#v}"; then exit 0; fi
           done
