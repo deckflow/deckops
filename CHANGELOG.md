@@ -1,6 +1,8 @@
 # Changelog
 
-## 5.1.0 — 2026-12-31
+## 5.1.0 — Unreleased
+
+The npm CLI remains at 5.0.2. The old SDK has been removed from npm. The new SDK is [available from source only](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start).
 
 - The TypeScript SDK moves from `@deckops/sdk` 5.0.x to `@deckflow/deckops-sdk`. Change the dependency and imports, keeping the `/browser` suffix for web apps. The SDK methods and the `deckops` CLI command are unchanged.
 - The CLI, SDK and skills now use MIT for DeckFlow-owned code. Earlier versions and third-party components keep their original licenses.
@@ -30,7 +32,7 @@ version. `@deckflow/deckops` 1.x–4.x are no longer on npm.
 | Package | Contents | Install |
 | --- | --- | --- |
 | `deckops` | the `deckops` command; a `bin`, no `exports` | `npx deckops`, `npm install -g deckops` |
-| `@deckops/sdk` | the Node.js entry and `@deckops/sdk/browser`; no `bin` | `npm install @deckops/sdk` |
+| `@deckops/sdk` | the Node.js entry and `@deckops/sdk/browser`; no `bin` | Removed from npm |
 
 The command line (verbs, flags, `--json` envelopes, exit codes, files on disk), the SDK API, the
 error codes and the shared credential file are those of 4.0.1.
@@ -52,8 +54,8 @@ Moving from `@deckflow/deckops`:
   `npx skills add deckflow/deckops`; `deckops install --skills` is unchanged.
 
 `deckops` 0.x and `@deckops/sdk` 0.x were the DeckFlow tools CLI and SDK, which continue as
-`decktools` and `@deckflow/decktools-sdk`. Their versions stay published; `deckops@0.7.4` pins
-`@deckops/sdk@0.7.4` exactly, so this release does not change what an existing install resolves.
+`decktools` and `@deckflow/decktools-sdk`. Historical CLI versions such as `deckops@0.7.4` pin a removed
+`@deckops/sdk` version. Fresh installs of those versions may fail.
 
 Repository: the root is a private workspace; `packages/cli` and `packages/sdk` hold the two
 manifests and READMEs, and `pnpm build` writes each package's `dist/`. `check:distributions` holds

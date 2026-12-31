@@ -1,13 +1,25 @@
-# @deckflow/deckops-sdk
+# DeckOps TypeScript SDK
+
+**Source only.** The source package `@deckflow/deckops-sdk` is at 5.1.0 (unreleased). It is unavailable on npm. For a ready-to-install command, use the [DeckOps CLI](https://github.com/deckflow/deckops#quick-start) at 5.0.2.
 
 Use the DeckOps TypeScript SDK to render pages, extract JSON or images, and convert documents to Markdown in Node.js or a browser. The Node.js entry also checks local files with [DeckProbe](https://github.com/deckflow/deckprobe).
 
 ## Quick start
 
-Use Node.js 22.18 or newer. Keep optional dependencies enabled for local inspection.
+Use Node.js 22.18 or newer and pnpm 9.15.0. From a fresh checkout, `npm pack` runs the SDK build and creates a local archive.
 
 ```sh
-npm install @deckflow/deckops-sdk --include=optional
+git clone https://github.com/deckflow/deckops.git
+cd deckops
+pnpm install --frozen-lockfile
+cd packages/sdk
+npm pack
+```
+
+From your app directory, install the archive using its path on your machine. Keep optional dependencies enabled for local inspection.
+
+```sh
+npm install --include=optional /absolute/path/to/deckops/packages/sdk/deckflow-deckops-sdk-5.1.0.tgz
 ```
 
 Save this example as `count.mjs` and run `node count.mjs report.pdf` with a readable PDF. A one-page file prints `1`. No network request, credentials or file writes are needed for this check.
@@ -107,11 +119,11 @@ Error codes, result shapes and the shared credential file are public contracts; 
 
 ## Guides and migration
 
-[CLI](https://github.com/deckflow/deckops#quick-start) · [TypeScript guide](https://developers.deckflow.com/sdk/deckops/typescript) · [SDK source](https://github.com/deckflow/deckops/tree/main/packages/sdk) · [npm](https://www.npmjs.com/package/@deckflow/deckops-sdk) · [Agent skills](https://github.com/deckflow/deckops/tree/main/skills) · [Changelog](https://github.com/deckflow/deckops/blob/main/CHANGELOG.md) · [Issues](https://github.com/deckflow/deckops/issues)
+[CLI](https://github.com/deckflow/deckops#quick-start) · [TypeScript guide](https://developers.deckflow.com/sdk/deckops/typescript) · [SDK source](https://github.com/deckflow/deckops/tree/main/packages/sdk) · [Agent skills](https://github.com/deckflow/deckops/tree/main/skills) · [Changelog](https://github.com/deckflow/deckops/blob/main/CHANGELOG.md) · [Issues](https://github.com/deckflow/deckops/issues)
 
-Starting with 5.1.0, the TypeScript SDK uses the `@deckflow` scope. To migrate from `@deckops/sdk` 5.0.x, install `@deckflow/deckops-sdk`, update your imports as shown below, then remove the old direct dependency with `npm uninstall @deckops/sdk`. Commit the updated lockfile. The methods, credentials and CLI command are unchanged.
+The old `@deckops/sdk` package was removed from npm. To migrate from 5.0.x, remove that direct dependency from `package.json` before installing the local archive above. Update imports and regenerate your lockfile. For shared builds, use a project-relative archive path that also exists in CI. The methods, credentials and CLI command are unchanged.
 
-| Runtime | 5.0.x import | Current import |
+| Runtime | 5.0.x import | Local build import |
 | --- | --- | --- |
 | Node.js | `@deckops/sdk` | `@deckflow/deckops-sdk` |
 | Browser | `@deckops/sdk/browser` | `@deckflow/deckops-sdk/browser` |
@@ -120,7 +132,7 @@ The 0.x series of `@deckops/sdk` belonged to the earlier DeckFlow tools SDK. For
 
 ## License
 
-Copyright (c) 2026 DeckFlow. The SDK uses the [MIT License](https://github.com/deckflow/deckops/blob/main/LICENSE) starting with 5.1.0. Earlier releases keep their original licenses.
+Copyright (c) 2026 DeckFlow. This SDK source uses the [MIT License](https://github.com/deckflow/deckops/blob/main/LICENSE). Earlier releases keep their original licenses.
 Third-party components retain their own licenses and notices; see
 [THIRD_PARTY_NOTICES](https://github.com/deckflow/deckops/blob/main/THIRD_PARTY_NOTICES). The optional `deckprobe` engine is a separate
 package under its own license.
