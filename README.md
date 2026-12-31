@@ -17,6 +17,8 @@ Once installed, `probe` reads the local file and prints a report without a login
 
 ## Quick start
 
+The current npm CLI is `deckops@5.0.2`. This repository contains unreleased 5.1.0 source. The TypeScript SDK is [available from source only](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start).
+
 Use Node.js 22.18 or newer. Leave optional dependencies enabled for local probing.
 
 ```sh
@@ -46,10 +48,10 @@ If `probe` returns `unsupported` (exit 3) for a supported PDF, check the install
 | Entry | Installation | Guide |
 | --- | --- | --- |
 | [CLI](https://www.npmjs.com/package/deckops) | `npm install -g deckops --include=optional` | [Commands and formats](https://github.com/deckflow/deckops#commands-and-formats) |
-| [TypeScript SDK](https://www.npmjs.com/package/@deckflow/deckops-sdk) | `npm install @deckflow/deckops-sdk --include=optional` | [Node.js and browser examples](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start) |
+| [TypeScript SDK](https://github.com/deckflow/deckops/tree/main/packages/sdk) | Build from source | [Node.js and browser examples](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start) |
 | [Agent skill](https://github.com/deckflow/deckops/blob/main/skills/deckops/SKILL.md) | `npx skills add deckflow/deckops --skill deckops` | [Tasks, checks and recovery](https://github.com/deckflow/deckops/tree/main/skills) |
 
-The `deckops` package installs a command. To call DeckOps from code, import `@deckflow/deckops-sdk` in Node.js or `@deckflow/deckops-sdk/browser` in the browser. Only the Node.js SDK exposes local `probe`. For remote access, see the [MCP guide](https://developers.deckflow.com/mcp-guide). DeckOps has no dedicated MCP endpoint or public Python SDK yet.
+The npm package installs the CLI. The SDK has separate Node.js and browser entry points. Only Node.js supports local `probe`. DeckOps has no public Python SDK or dedicated MCP endpoint. See the [MCP guide](https://developers.deckflow.com/mcp-guide) for available tools.
 
 [DeckOps guide](https://developers.deckflow.com/deckops) · [CLI installation](https://developers.deckflow.com/cli/deckops/installation) · [TypeScript SDK guide](https://developers.deckflow.com/sdk/deckops/typescript)
 
@@ -178,7 +180,7 @@ Changes to JSON envelopes, error and exit codes, files on disk or the shared cre
 
 ## Migration
 
-The CLI command remains `deckops`. From 5.1.0, install `@deckflow/deckops-sdk` for TypeScript. If you use `@deckops/sdk` 5.0.x, follow the [SDK migration steps](https://github.com/deckflow/deckops/tree/main/packages/sdk#guides-and-migration) to update Node.js and browser imports. The SDK methods are unchanged.
+The CLI command remains `deckops`. The former `@deckops/sdk` package was removed from npm. The new `@deckflow/deckops-sdk` package has not been published. Follow the [SDK migration steps](https://github.com/deckflow/deckops/tree/main/packages/sdk#guides-and-migration) to use a local build.
 
 Version 5 split the old `@deckflow/deckops` package into separate CLI and SDK packages. Version 4 removed local `parse`. Both `extract` and `convert` use the cloud.
 
@@ -190,6 +192,6 @@ Remove any older global installation that supplies the same command before insta
 
 ## License
 
-Copyright (c) 2026 DeckFlow. Starting with 5.1.0, DeckFlow licenses its DeckOps CLI, SDK and skills under the [MIT License](https://github.com/deckflow/deckops/blob/main/LICENSE). Access to DeckOps Cloud is subject to separate service terms and may incur charges.
+Copyright (c) 2026 DeckFlow. The CLI, SDK and skills in this repository use the [MIT License](https://github.com/deckflow/deckops/blob/main/LICENSE). The published CLI 5.0.2 retains [Apache-2.0](https://github.com/deckflow/deckops/blob/v5.0.2/LICENSE). Access to DeckOps Cloud is subject to separate service terms and may incur charges.
 
-Earlier releases keep their original licenses. Releases 3.x through 5.0.x use [Apache-2.0](https://github.com/deckflow/deckops/blob/v5.0.2/LICENSE), 2.x uses AGPL-3.0-only and 1.x uses MIT. The optional `deckprobe` engine and other dependencies retain their own licenses. See [THIRD_PARTY_NOTICES](https://github.com/deckflow/deckops/blob/main/THIRD_PARTY_NOTICES).
+Earlier releases keep their original licenses. Releases 3.x through 5.0.x use Apache-2.0, 2.x uses AGPL-3.0-only and 1.x uses MIT. The optional `deckprobe` engine and other dependencies retain their own licenses. See [THIRD_PARTY_NOTICES](https://github.com/deckflow/deckops/blob/main/THIRD_PARTY_NOTICES).

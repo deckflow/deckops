@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Public npm version (latest or an exact version such as 5.1.0)'
+        description: 'Public version (latest or exact). Release 5.0.2 checks the CLI only.'
         required: true
         default: latest
         type: string
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.18.0
-      - name: Probe the same local PDF with the public CLI and Node.js SDK
+      - name: Probe a local PDF with the selected public release
         env:
           VERSION: ${{ inputs.version || 'latest' }}
         run: |

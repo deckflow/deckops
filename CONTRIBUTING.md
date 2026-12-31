@@ -30,9 +30,11 @@ The CLI exposes a command with no library entry. The SDK exposes Node.js and bro
 
 ## Releases
 
+**5.1.0 is on hold.** Keep the SDK source-only and the CLI examples on the public 5.0.2 release. When publishing resumes, review both README files and the changelog before tagging. Restore the SDK npm link and registry installation instructions only after verifying public installs of both packages, the Node.js and browser imports, and the local probe.
+
 Both packages share one version. Run `pnpm check` and `pnpm check:package` before tagging a release. Keep the skill’s `npm-cli-version` and fallback examples pinned to a verified public CLI while `tested-cli-version` follows the source tree. A matching `vMAJOR.MINOR.PATCH` tag starts [npm publishing](.github/workflows/npm-publish.yml). Both `@deckflow/deckops-sdk` and `deckops` must trust `deckflow/deckops` and the workflow filename `npm-publish.yml` for direct publishing via OIDC. The workflow publishes the tested SDK tarball first, followed by the CLI, then verifies both public installs. A retry skips a published version only if its bytes match the tested archive.
 
-To repeat the public check independently, use [Check public DeckOps packages](.github/workflows/registry-probe.yml) or run the following commands. Pass a version such as `5.1.0` instead of `latest` to check a specific release. The check uses temporary projects and the generated local PDF without calling DeckOps Cloud.
+Use [Check public DeckOps packages](.github/workflows/registry-probe.yml) or run the following commands. For 5.0.2 the check covers the CLI only. New releases must pass both package checks. The test uses a local PDF without calling DeckOps Cloud.
 
 ```sh
 node scripts/generate-fixtures.mjs

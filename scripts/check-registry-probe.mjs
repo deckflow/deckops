@@ -9,6 +9,8 @@ import { DISTRIBUTIONS, readJson, root } from './distributions.mjs';
 // points in separate, clean directories so neither can borrow the other's dependencies.
 const version = process.argv[2] ?? 'latest';
 if (!/^(latest|\d+\.\d+\.\d+)$/.test(version)) throw new Error('Expected latest or an exact release version.');
+// The former 5.0.2 SDK is no longer published. New releases must pass both checks.
+let cliOnly = false;
 const pdf = path.join(root, 'tests/generated/test.pdf');
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'deckops-registry-'));
 const sdkProbe = `
@@ -20,6 +22,10 @@ const sdkProbe = `
 
 try {
   for (const [key, { name }] of Object.entries(DISTRIBUTIONS)) {
+    if (cliOnly && key === 'sdk') {
+      console.log('Checking the 5.0.2 CLI only. Its SDK was removed from npm.');
+      continue;
+    }
     const cwd = path.join(workspace, key);
     fs.mkdirSync(cwd);
     fs.writeFileSync(path.join(cwd, 'package.json'), '{"private":true}');
@@ -30,8 +36,9 @@ try {
       ], { cwd, stdio: 'inherit' });
       const installed = readJson(path.join(cwd, 'node_modules', name, 'package.json'));
       assert.equal(installed.name, name);
-      assert.equal(installed.license, 'MIT');
       if (version !== 'latest') assert.equal(installed.version, version);
+      if (key === 'cli') cliOnly = installed.version === '5.0.2';
+      assert.equal(installed.license, cliOnly ? 'Apache-2.0' : 'MIT');
       const cli = path.join(cwd, 'node_modules/.bin/deckops');
       const output = key === 'cli'
         ? execFileSync(cli, ['probe', pdf, '--targets', 'page_count', '--json'], { cwd, encoding: 'utf8' })
