@@ -8,7 +8,7 @@ import { DISTRIBUTIONS, directoryOf, manifestOf, readJson, readmeOf, root } from
 
 /**
  * The shape of the two published packages. `deckops` is a pure CLI: a `bin` and no library entry
- * of any kind. `@deckops/sdk` is the library: the Node entry and `./browser`, and no `bin`. Both
+ * of any kind. `@deckflow/deckops-sdk` is the library: the Node entry and `./browser`, and no `bin`. Both
  * are built from the same source and released at the same version, and neither depends on the
  * other. Each manifest declares exactly the packages its built files import.
  */
@@ -40,10 +40,10 @@ for (const key of Object.keys(DISTRIBUTIONS)) {
 
 // deckops: pure CLI.
 assert.deepEqual(cli.bin, { deckops: 'dist/cli.js' }, 'deckops exposes one command');
-for (const field of LIBRARY_FIELDS) assert.equal(cli[field], undefined, `deckops is a pure CLI: remove "${field}" (the library is @deckops/sdk)`);
+for (const field of LIBRARY_FIELDS) assert.equal(cli[field], undefined, `deckops is a pure CLI: remove "${field}" (the library is @deckflow/deckops-sdk)`);
 
-// @deckops/sdk: the library.
-assert.equal(sdk.bin, undefined, '@deckops/sdk has no command; the CLI is the deckops package');
+// @deckflow/deckops-sdk: the library.
+assert.equal(sdk.bin, undefined, '@deckflow/deckops-sdk has no command; the CLI is the deckops package');
 assert.deepEqual(Object.keys(sdk.exports), ['.', './browser', './package.json']);
 assert.deepEqual(sdk.exports['.'], { types: './dist/index.d.ts', import: './dist/index.js' });
 assert.deepEqual(sdk.exports['./browser'], { types: './dist/browser/index.d.ts', import: './dist/browser/index.js', default: './dist/browser/index.js' });
@@ -59,8 +59,8 @@ const cliFiles = built('cli');
 const sdkFiles = built('sdk');
 assert.ok(cliFiles.includes('cli.js'));
 assert.deepEqual(cliFiles.filter((file) => /\.d\.ts$|^index\.|^browser(?:\/|$)/.test(file)), [], 'deckops must not ship a library entry or declarations');
-for (const file of ['index.js', 'index.d.ts', 'browser/index.js', 'browser/index.d.ts']) assert.ok(sdkFiles.includes(file), `@deckops/sdk is missing dist/${file}`);
-assert.deepEqual(sdkFiles.filter((file) => /^cli\./.test(file)), [], '@deckops/sdk must not ship the CLI');
+for (const file of ['index.js', 'index.d.ts', 'browser/index.js', 'browser/index.d.ts']) assert.ok(sdkFiles.includes(file), `@deckflow/deckops-sdk is missing dist/${file}`);
+assert.deepEqual(sdkFiles.filter((file) => /^cli\./.test(file)), [], '@deckflow/deckops-sdk must not ship the CLI');
 assert.match(fs.readFileSync(path.join(directoryOf('cli'), 'dist/cli.js'), 'utf8'), /^#!\/usr\/bin\/env node\n/);
 assert.ok(fs.statSync(path.join(directoryOf('cli'), 'dist/cli.js')).mode & 0o111, 'dist/cli.js must be executable');
 
@@ -91,17 +91,17 @@ for (const [key, files] of [['cli', cliFiles], ['sdk', sdkFiles.filter((file) =>
   for (const name of Object.keys(declared)) assert.notEqual(name, DISTRIBUTIONS[key === 'cli' ? 'sdk' : 'cli'].name, 'The two distributions do not depend on each other');
 }
 // The browser entry is self-contained: a bundler or a <script type="module"> needs nothing else.
-assert.deepEqual(await importsOf('sdk', ['browser/index.js']), [], '@deckops/sdk/browser must not import a package at run time');
+assert.deepEqual(await importsOf('sdk', ['browser/index.js']), [], '@deckflow/deckops-sdk/browser must not import a package at run time');
 
 // Each package resolves by its own name, through its own manifest, the way a consumer resolves it.
 const importFrom = (key, specifier) => {
   const code = `try { console.log(Object.keys(await import(${JSON.stringify(specifier)})).join(',')); } catch (error) { console.log('!' + error.code); }`;
   return execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: directoryOf(key), encoding: 'utf8' }).trim();
 };
-const nodeEntry = importFrom('sdk', '@deckops/sdk').split(',');
-for (const name of ['createClient', 'probe', 'isDeckOpsError', 'DeckOpsError', 'resolveCredentials']) assert.ok(nodeEntry.includes(name), `@deckops/sdk does not export ${name}`);
-const browserEntry = importFrom('sdk', '@deckops/sdk/browser').split(',');
+const nodeEntry = importFrom('sdk', '@deckflow/deckops-sdk').split(',');
+for (const name of ['createClient', 'probe', 'isDeckOpsError', 'DeckOpsError', 'resolveCredentials']) assert.ok(nodeEntry.includes(name), `@deckflow/deckops-sdk does not export ${name}`);
+const browserEntry = importFrom('sdk', '@deckflow/deckops-sdk/browser').split(',');
 assert.ok(browserEntry.includes('createClient') && !browserEntry.includes('probe') && !browserEntry.includes('resolveCredentials'));
 assert.equal(importFrom('cli', 'deckops'), '!ERR_MODULE_NOT_FOUND', 'deckops must not be importable');
 
-console.log(`Distributions: deckops@${cli.version} is a pure CLI (bin only), @deckops/sdk@${sdk.version} is the library (., ./browser); dependencies match the built files.`);
+console.log(`Distributions: deckops@${cli.version} is a pure CLI (bin only), @deckflow/deckops-sdk@${sdk.version} is the library (., ./browser); dependencies match the built files.`);

@@ -7,7 +7,7 @@ export const root = path.resolve(import.meta.dirname, '..');
 
 export const DISTRIBUTIONS = {
   cli: { name: 'deckops', directory: 'packages/cli', staged: ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES', 'CHANGELOG.md', 'skills'] },
-  sdk: { name: '@deckops/sdk', directory: 'packages/sdk', staged: ['LICENSE', 'THIRD_PARTY_NOTICES', 'CHANGELOG.md'] },
+  sdk: { name: '@deckflow/deckops-sdk', directory: 'packages/sdk', staged: ['LICENSE', 'THIRD_PARTY_NOTICES', 'CHANGELOG.md'] },
 };
 
 export const directoryOf = (key) => path.join(root, DISTRIBUTIONS[key].directory);

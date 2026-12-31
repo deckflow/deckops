@@ -9,11 +9,11 @@ import { directoryOf } from './distributions.mjs';
 const GZIP_BUDGET = 43_163;
 
 // Bundle the *public package export*, not an internal source path: resolved from inside
-// packages/sdk, `@deckops/sdk/browser` goes through that package's own `exports`. No aliases,
+// packages/sdk, `@deckflow/deckops-sdk/browser` goes through that package's own `exports`. No aliases,
 // externals, polyfills, Node types, or browser globals may hide a broken build.
 const result = await build({
   stdin: {
-    contents: 'export * from "@deckops/sdk/browser";',
+    contents: 'export * from "@deckflow/deckops-sdk/browser";',
     resolveDir: directoryOf('sdk'),
     sourcefile: 'consumer.js',
   },
@@ -39,7 +39,7 @@ const client = bundled.createClient({ apiBase: 'https://api.example.test/v1' });
 assert.deepEqual(Object.keys(client).sort(), ['convert', 'extract', 'files', 'render', 'tasks']);
 
 const declaration = await fs.readFile(new URL('../packages/sdk/dist/browser/index.d.ts', import.meta.url), 'utf8');
-assert.doesNotMatch(declaration, /(?:from\s*|import\s*\()['"](?:node:|@deckops\/sdk)/);
+assert.doesNotMatch(declaration, /(?:from\s*|import\s*\()['"](?:node:|@deckflow\/deckops-sdk|@deckops\/sdk)/);
 assert.doesNotMatch(declaration, /\b(?:Buffer|NodeJS)\b/);
 const gzipBytes = gzipSync(code).byteLength;
 assert.ok(gzipBytes <= GZIP_BUDGET, `Browser bundle is ${gzipBytes} bytes gzip; budget is ${GZIP_BUDGET}.`);

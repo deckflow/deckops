@@ -1,6 +1,6 @@
 import {
   createClient, isDeckOpsError, type ConvertResult, type ExtractJsonResult, type ProgressEvent, type RenderResult,
-} from '@deckops/sdk/browser';
+} from '@deckflow/deckops-sdk/browser';
 
 const client = createClient({ apiBase: '/api/deckops', token: 'user-token', spaceId: 'space', onUnauthorized: async () => 'fresh-token' });
 const signal = new AbortController().signal;

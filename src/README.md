@@ -28,7 +28,7 @@ This one tree builds two npm packages; the layers above are shared, the entries 
 | Package | Directory | Entry | Ships |
 | --- | --- | --- | --- |
 | `deckops` | `packages/cli` | `cli.ts`, bundled whole | a `bin`; no `main`, `types` or `exports` |
-| `@deckops/sdk` | `packages/sdk` | `index.ts` (Node) and `browser/index.ts` | `.` and `./browser`; no `bin` |
+| `@deckflow/deckops-sdk` | `packages/sdk` | `index.ts` (Node) and `browser/index.ts` | `.` and `./browser`; no `bin` |
 
 The CLI is the top layer of this tree and uses `node/` and `ops/` directly, well below the SDK's
 public surface, so it is bundled from source rather than built on the published SDK: neither

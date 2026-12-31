@@ -1,19 +1,19 @@
-# @deckops/sdk
+# @deckflow/deckops-sdk
 
 Use the DeckOps TypeScript SDK to render pages, extract JSON or images, and convert documents to Markdown in Node.js or a browser. The Node.js entry also checks local files with [DeckProbe](https://github.com/deckflow/deckprobe).
 
 ## Quick start
 
-Use Node.js 22.18 or newer with optional dependencies enabled. Upgrade from 5.0.0 to restore the local probe engine.
+Use Node.js 22.18 or newer. Keep optional dependencies enabled for local inspection.
 
 ```sh
-npm install @deckops/sdk@^5.0.1
+npm install @deckflow/deckops-sdk --include=optional
 ```
 
 Save this example as `count.mjs` and run `node count.mjs report.pdf` with a readable PDF. A one-page file prints `1`. No network request, credentials or file writes are needed for this check.
 
 ```js
-import { probe, isDeckOpsError } from '@deckops/sdk';
+import { probe, isDeckOpsError } from '@deckflow/deckops-sdk';
 
 try {
   const report = await probe(process.argv[2], { targets: ['page_count'] });
@@ -27,21 +27,21 @@ try {
 }
 ```
 
-For a missing engine (`unsupported`), run `npm install --include=optional @deckops/sdk@^5.0.1`. Check [error codes](#errors) for other failures.
+If the engine is missing (`unsupported`), reinstall with `--include=optional`. Check [error codes](#errors) for other failures.
 
 **Cloud calls** send the document or URL to DeckOps Cloud and may consume credits. Confirm upload permission and workspace before calling `render`, `extract` or `convert`. Use `DECKOPS_API_KEY` only in a trusted server environment. Keep signed URLs private.
 
 | Entry | Import | Runs in |
 | --- | --- | --- |
-| Node.js | `@deckops/sdk` | Node.js 22.18 or newer; paths as inputs, the shared credential chain, local `probe` |
-| Browser | `@deckops/sdk/browser` | browsers and SSR; one self-contained ESM file, no probe, no `apiKey` |
+| Node.js | `@deckflow/deckops-sdk` | Node.js 22.18 or newer; paths as inputs, the shared credential chain, local `probe` |
+| Browser | `@deckflow/deckops-sdk/browser` | browsers and SSR; one self-contained ESM file, no probe, no `apiKey` |
 
 Both SDK entries use ESM. For shell commands install the [CLI](https://github.com/deckflow/deckops#quick-start) separately. Installing with `--omit=optional` disables the Node.js probe engine.
 
 ## Node.js
 
 ```ts
-import { createClient, probe, isDeckOpsError } from '@deckops/sdk';
+import { createClient, probe, isDeckOpsError } from '@deckflow/deckops-sdk';
 
 const report = await probe('report.pdf', { targets: ['page_count'] });  // local; no client, no network
 
@@ -59,7 +59,7 @@ Credentials live in `~/.deckflow/credentials` and are shared with the `deckops` 
 ## Browser
 
 ```ts
-import { createClient, isDeckOpsError } from '@deckops/sdk/browser';
+import { createClient, isDeckOpsError } from '@deckflow/deckops-sdk/browser';
 
 const ops = createClient({
   apiBase: '/api/deckops',             // an authenticated same-origin proxy (recommended)
@@ -107,15 +107,20 @@ Error codes, result shapes and the shared credential file are public contracts; 
 
 ## Guides and migration
 
-[CLI](https://github.com/deckflow/deckops#quick-start) · [TypeScript SDK](https://github.com/deckflow/deckops/tree/main/packages/sdk#quick-start) · [Agent skills](https://github.com/deckflow/deckops/tree/main/skills) · [Changelog](https://github.com/deckflow/deckops/blob/main/CHANGELOG.md) · [Issues](https://github.com/deckflow/deckops/issues)
+[CLI](https://github.com/deckflow/deckops#quick-start) · [TypeScript guide](https://developers.deckflow.com/sdk/deckops/typescript) · [SDK source](https://github.com/deckflow/deckops/tree/main/packages/sdk) · [npm](https://www.npmjs.com/package/@deckflow/deckops-sdk) · [Agent skills](https://github.com/deckflow/deckops/tree/main/skills) · [Changelog](https://github.com/deckflow/deckops/blob/main/CHANGELOG.md) · [Issues](https://github.com/deckflow/deckops/issues)
 
-Version 5 split the former combined package into the `deckops` command and the `@deckops/sdk` library. The old local `parse` command was removed in v4. Both `extract` and `convert` use the cloud.
+Starting with 5.1.0, the TypeScript SDK uses the `@deckflow` scope. To migrate from `@deckops/sdk` 5.0.x, install `@deckflow/deckops-sdk`, update your imports as shown below, then remove the old direct dependency with `npm uninstall @deckops/sdk`. Commit the updated lockfile. The methods, credentials and CLI command are unchanged.
 
-Use `@deckops/sdk/browser` for browser builds. The 0.x series of `@deckops/sdk` belonged to the earlier DeckFlow tools SDK.
+| Runtime | 5.0.x import | Current import |
+| --- | --- | --- |
+| Node.js | `@deckops/sdk` | `@deckflow/deckops-sdk` |
+| Browser | `@deckops/sdk/browser` | `@deckflow/deckops-sdk/browser` |
+
+The 0.x series of `@deckops/sdk` belonged to the earlier DeckFlow tools SDK. For the former combined `@deckflow/deckops` package, see the [CLI migration guide](https://github.com/deckflow/deckops#migration).
 
 ## License
 
-Copyright (c) 2026 DeckFlow. Licensed under the [Apache License 2.0](https://github.com/deckflow/deckops/blob/main/LICENSE) (`Apache-2.0`).
+Copyright (c) 2026 DeckFlow. The SDK uses the [MIT License](https://github.com/deckflow/deckops/blob/main/LICENSE) starting with 5.1.0. Earlier releases keep their original licenses.
 Third-party components retain their own licenses and notices; see
 [THIRD_PARTY_NOTICES](https://github.com/deckflow/deckops/blob/main/THIRD_PARTY_NOTICES). The optional `deckprobe` engine is a separate
 package under its own license.

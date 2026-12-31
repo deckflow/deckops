@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Public npm version (latest or an exact version such as 5.0.1)'
+        description: 'Public npm version (latest or an exact version such as 5.1.0)'
         required: true
         default: latest
         type: string

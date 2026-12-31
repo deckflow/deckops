@@ -56,7 +56,7 @@ Read `results[<id>].status` before `value`: `resolved` and `estimated` carry a v
 
 If a supported file returns exit 3 and the error reports a missing engine, check the CLI
 version and optional dependencies. DeckOps 5.0.0 on npm used a retired dependency. For a global install,
-upgrade with `npm install -g --include=optional deckops@^5.0.1` and repeat the local probe.
+upgrade with `npm install -g deckops --include=optional` and repeat the local probe.
 If an upgrade is unavailable, report the limitation. Never upload the file as a fallback.
 
 Other failures use the DeckOps error envelope with `usage_error` for a bad target or level, `unsupported`

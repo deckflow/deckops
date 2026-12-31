@@ -70,7 +70,9 @@ if (!published || !examples.length || examples.some((match) => match[1] !== publ
 if (/@deckflow\/deckops|@deckops\/sdk/.test(combined)) throw new Error('The skill runs the deckops CLI; it must not name the former package or the SDK.');
 if (!pkg.files?.includes('skills')) throw new Error('packages/cli/package.json files must include skills.');
 const license = fs.readFileSync(path.join(skill, 'LICENSE'), 'utf8');
-if (!license.includes('Apache License') || !license.includes('Version 2.0, January 2004')) throw new Error('Skill LICENSE is not the Apache-2.0 text.');
+if (!frontmatter.includes('license: MIT') || !taskFile.includes('\nlicense: MIT\n') || !license.startsWith('MIT License\n') || license !== fs.readFileSync(path.join(root, 'LICENSE'), 'utf8')) {
+  throw new Error('Both skills must declare MIT and the bundled license must match the root LICENSE.');
+}
 
 process.stdout.write(`DeckOps skill: ${found.length} files, ${Buffer.byteLength(combined)} Markdown bytes\n`);
 

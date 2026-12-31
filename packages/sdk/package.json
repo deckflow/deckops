@@ -1,6 +1,6 @@
 {
-  "name": "@deckops/sdk",
-  "version": "5.0.2",
+  "name": "@deckflow/deckops-sdk",
+  "version": "5.1.0",
   "description": "Use TypeScript to render, extract and convert documents with DeckOps Cloud. The Node.js entry also supports local document checks.",
   "type": "module",
   "main": "./dist/index.js",
@@ -42,7 +42,7 @@
     "document-conversion",
     "render"
   ],
-  "license": "Apache-2.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/deckflow/deckops.git",
