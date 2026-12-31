@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { manifestOf, root } from './distributions.mjs';
-import { needsPublish, validateTag } from './npm-release.mjs';
+import { needsPublish, releasePlan, validateTag } from './npm-release.mjs';
 
 const pkg = manifestOf('sdk');
 const integrity = 'sha512-example';
@@ -17,7 +19,7 @@ test('release tag must match both packages and use a stable version', () => {
 
 test('publish only when the exact version returns HTTP 404', async () => {
   assert.equal(await needsPublish(pkg, integrity, (url) => {
-    assert.equal(url, `https://registry.npmjs.org/@deckops%2fsdk/${pkg.version}`);
+    assert.equal(url, `https://registry.npmjs.org/@deckflow%2fdeckops-sdk/${pkg.version}`);
     return new Response(null, { status: 404 });
   }), true);
   for (const status of [401, 403, 429, 500]) {
@@ -30,6 +32,26 @@ test('a retry skips identical bytes and stops on mismatched artifacts', async ()
   const existing = () => Response.json({ name: pkg.name, version: pkg.version, dist: { integrity } });
   assert.equal(await needsPublish(pkg, integrity, existing), false);
   await assert.rejects(needsPublish(pkg, 'sha512-other', existing), /different bytes/);
+});
+
+test('publish SDK first and resume with the CLI after the new SDK name is registered', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deckops-plan-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'package'));
+  const archive = (key, basename) => {
+    const file = path.join(dir, `${basename}-${pkg.version}.tgz`);
+    fs.writeFileSync(path.join(dir, 'package/package.json'), JSON.stringify(manifestOf(key)));
+    execFileSync('tar', ['-czf', file, '-C', dir, 'package/package.json']);
+    return file;
+  };
+  const sdk = archive('sdk', 'deckflow-deckops-sdk');
+  const cli = archive('cli', 'deckops');
+  const missing = () => new Response(null, { status: 404 });
+  assert.deepEqual(await releasePlan(dir, missing), [sdk, cli]);
+  const dist = { integrity: 'sha512-' + createHash('sha512').update(fs.readFileSync(sdk)).digest('base64') };
+  const registered = (url) => url === `https://registry.npmjs.org/@deckflow%2fdeckops-sdk/${pkg.version}`
+    ? Response.json({ name: pkg.name, version: pkg.version, dist }) : missing();
+  assert.deepEqual(await releasePlan(dir, registered), [cli]);
 });
 
 test('CLI staging uses the root README and protects files it does not own', async (t) => {

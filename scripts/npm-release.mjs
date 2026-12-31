@@ -13,6 +13,7 @@ export function validateTag(tag) {
   for (const [key, { name, directory }] of Object.entries(DISTRIBUTIONS)) {
     const pkg = manifestOf(key);
     assert.equal(pkg.name, name);
+    assert.equal(pkg.license, 'MIT');
     assert.equal(pkg.version, workspace.version);
     assert.equal(pkg.repository.directory, directory);
     assert.equal(pkg.repository.url, 'git+https://github.com/deckflow/deckops.git');

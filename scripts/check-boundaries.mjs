@@ -7,7 +7,7 @@ import path from 'node:path';
  * local engines and Node-only code out of the layers that must stay portable.
  */
 const root = path.resolve(import.meta.dirname, '..');
-/** Built output of the two distributions: the `deckops` CLI and the `@deckops/sdk` library. */
+/** Built output of the two distributions: the `deckops` CLI and the `@deckflow/deckops-sdk` library. */
 const DIST = ['packages/cli/dist', 'packages/sdk/dist'];
 for (const directory of DIST) {
   if (!fs.existsSync(path.join(root, directory))) {
@@ -19,11 +19,11 @@ const readManifest = (relative) => JSON.parse(fs.readFileSync(path.join(root, re
 /** The private workspace manifest and the two published ones; scripts/check-distributions.mjs checks their shape. */
 const manifests = ['package.json', 'packages/cli/package.json', 'packages/sdk/package.json'].map((file) => ({ file, manifest: readManifest(file) }));
 /**
- * Registry SDKs this code must never be built on. `@deckops/sdk` is this repository's own
+ * Registry SDKs this code must never be built on. `@deckflow/deckops-sdk` is this repository's own
  * library: it is built from src/, so neither a manifest nor a source file may pull a published
  * copy of it (or of DeckTools) back in.
  */
-const sdkPackages = /@(?:deckops|decktools)\/sdk|@deckflow\/(?:cloud-client|decktools-sdk)/;
+const sdkPackages = /@(?:deckops|decktools)\/sdk|@deckflow\/(?:cloud-client|deckops-sdk|decktools-sdk)/;
 const parsingPackages = /deckprobe|pdf-lite-parse|pdfjs|^parse5$|^saxes$|^canvas$|@napi-rs\/canvas/;
 /** The local probe engine: optional, and loaded only by src/ops/probe.ts. */
 const PROBE_ENGINE = 'deckprobe';
@@ -75,7 +75,7 @@ for (const [label, pattern] of [
   ['awaits', /\bawait\b/], ['constructors', /\bnew\s/], ['network or filesystem', /\b(?:fetch|require|process|globalThis)\b/],
 ]) assert.doesNotMatch(routes, pattern, `src/ops/routes.ts must be declarative; found ${label}`);
 for (const { name, content } of [...sourceFiles('src'), ...DIST.flatMap(sourceFiles)]) {
-  assert.doesNotMatch(content, importOf('(?:@(?:deckops|decktools)\\/sdk|@deckflow\\/(?:cloud-client|decktools-sdk))'), `Forbidden SDK import in ${name}`);
+  assert.doesNotMatch(content, importOf('(?:@(?:deckops|decktools)\\/sdk|@deckflow\\/(?:cloud-client|deckops-sdk|decktools-sdk))'), `Forbidden SDK import in ${name}`);
 }
 const wasm = DIST.flatMap((directory) => fs.readdirSync(path.join(root, directory), { recursive: true })
   .filter((relative) => relative.endsWith('.wasm')).map((relative) => `${directory}/${relative}`));

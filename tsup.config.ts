@@ -2,7 +2,7 @@ import { defineConfig, type Options } from 'tsup';
 
 /**
  * One source tree, two distributions. The CLI is bundled whole into the `deckops` package, which
- * has a `bin` and no library entry; the Node entry goes to `@deckops/sdk`, whose browser entry is
+ * has a `bin` and no library entry; the Node entry goes to `@deckflow/deckops-sdk`, whose browser entry is
  * built by tsup.browser.config.ts.
  */
 const node: Options = {

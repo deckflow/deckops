@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.1.0 — 2026-12-31
+
+- The TypeScript SDK moves from `@deckops/sdk` 5.0.x to `@deckflow/deckops-sdk`. Change the dependency and imports, keeping the `/browser` suffix for web apps. The SDK methods and the `deckops` CLI command are unchanged.
+- The CLI, SDK and skills now use MIT for DeckFlow-owned code. Earlier versions and third-party components keep their original licenses.
+- Release checks validate both npm packages’ license files, third-party notices and README sources. The public installation check now also imports the browser entry.
+
 ## 5.0.2 — 2026-12-21
 
 - Updated the shared CLI and repository README and the separate SDK guide with local probe examples, cloud upload requirements and result checks.

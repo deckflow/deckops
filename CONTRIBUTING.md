@@ -30,9 +30,9 @@ The CLI exposes a command with no library entry. The SDK exposes Node.js and bro
 
 ## Releases
 
-Both packages share one version. Run `pnpm check` and `pnpm check:package` before tagging a release. Keep the skill’s `npm-cli-version` and fallback examples pinned to a verified public CLI while `tested-cli-version` follows the source tree. A matching `vMAJOR.MINOR.PATCH` tag starts [npm publishing](.github/workflows/npm-publish.yml). Both npm packages must trust `deckflow/deckops` and the workflow filename `npm-publish.yml` for direct publishing via OIDC. The workflow publishes the tested SDK tarball first, followed by the CLI, then verifies both public installs.
+Both packages share one version. Run `pnpm check` and `pnpm check:package` before tagging a release. Keep the skill’s `npm-cli-version` and fallback examples pinned to a verified public CLI while `tested-cli-version` follows the source tree. A matching `vMAJOR.MINOR.PATCH` tag starts [npm publishing](.github/workflows/npm-publish.yml). Both `@deckflow/deckops-sdk` and `deckops` must trust `deckflow/deckops` and the workflow filename `npm-publish.yml` for direct publishing via OIDC. The workflow publishes the tested SDK tarball first, followed by the CLI, then verifies both public installs. A retry skips a published version only if its bytes match the tested archive.
 
-To repeat the public check independently, use [Check public DeckOps packages](.github/workflows/registry-probe.yml) or run the following commands. Pass a version such as `5.0.1` instead of `latest` to check a specific release. The check uses temporary projects and the generated local PDF without calling DeckOps Cloud.
+To repeat the public check independently, use [Check public DeckOps packages](.github/workflows/registry-probe.yml) or run the following commands. Pass a version such as `5.1.0` instead of `latest` to check a specific release. The check uses temporary projects and the generated local PDF without calling DeckOps Cloud.
 
 ```sh
 node scripts/generate-fixtures.mjs

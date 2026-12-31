@@ -5,7 +5,7 @@ description: >-
   Markdown, extract JSON or images, and render pages or slides in the cloud. Use for PDF,
   PPTX, DOCX, Keynote, HTML, Markdown and supported URLs when the task needs readable
   content, structure or previews. Choose a document editor for source edits.
-license: Apache-2.0
+license: MIT
 compatibility: >-
   Requires a shell, local file access and Node.js 22.18 or newer with the DeckOps CLI
   installed or obtainable through npx. Render, extract and convert also need network access
@@ -14,8 +14,8 @@ metadata:
   tool: deckops
   homepage: https://github.com/deckflow/deckops
   deckops-skill-format: "1"
-  tested-cli-version: "5.0.2"
-  npm-cli-version: "5.0.1"
+  tested-cli-version: "5.1.0"
+  npm-cli-version: "5.0.2"
 ---
 
 # DeckOps
@@ -46,7 +46,7 @@ The formats array lists the supported inputs, outputs and execution location. Th
 the CLI directly. With Node.js 22.18+ and network access, use this fallback for a missing CLI.
 
 ```sh
-npx -y deckops@5.0.1 formats --json
+npx -y deckops@5.0.2 formats --json
 ```
 
 Keep optional dependencies enabled. For an older installation, check the relevant

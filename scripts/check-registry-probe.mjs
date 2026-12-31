@@ -12,7 +12,9 @@ if (!/^(latest|\d+\.\d+\.\d+)$/.test(version)) throw new Error('Expected latest 
 const pdf = path.join(root, 'tests/generated/test.pdf');
 const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'deckops-registry-'));
 const sdkProbe = `
-  import { probe } from '@deckops/sdk';
+  import { probe } from '@deckflow/deckops-sdk';
+  import { createClient } from '@deckflow/deckops-sdk/browser';
+  if (typeof createClient !== 'function') throw new Error('Missing SDK browser export.');
   console.log(JSON.stringify(await probe(process.argv[1], { targets: ['page_count'] })));
 `;
 
@@ -28,6 +30,7 @@ try {
       ], { cwd, stdio: 'inherit' });
       const installed = readJson(path.join(cwd, 'node_modules', name, 'package.json'));
       assert.equal(installed.name, name);
+      assert.equal(installed.license, 'MIT');
       if (version !== 'latest') assert.equal(installed.version, version);
       const cli = path.join(cwd, 'node_modules/.bin/deckops');
       const output = key === 'cli'

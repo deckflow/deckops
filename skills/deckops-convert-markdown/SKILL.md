@@ -1,6 +1,7 @@
 ---
 name: deckops-convert-markdown
 description: Convert an authorized document into Markdown and matching image assets with DeckOps Cloud. Use when the requested deliverable is a portable Markdown file. For page counts or metadata, use local inspection instead.
+license: MIT
 compatibility: Requires a shell, Node.js 22.18 or newer, the deckops CLI, network access and a writable output directory.
 ---
 

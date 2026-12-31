@@ -1,8 +1,8 @@
 {
   "name": "deckops-workspace",
-  "version": "5.0.2",
+  "version": "5.1.0",
   "private": true,
-  "description": "Source of the two DeckOps distributions: the `deckops` CLI (packages/cli) and the `@deckops/sdk` TypeScript SDK (packages/sdk).",
+  "description": "Source of the two DeckOps distributions: the `deckops` CLI (packages/cli) and the `@deckflow/deckops-sdk` TypeScript SDK (packages/sdk).",
   "type": "module",
   "scripts": {
     "build": "pnpm build:node && pnpm build:browser",
@@ -29,7 +29,7 @@
     "conformance": "node scripts/conformance.mjs",
     "check:read": "node scripts/check-read.mjs"
   },
-  "license": "Apache-2.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/deckflow/deckops.git"
